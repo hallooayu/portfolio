@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="assets/stary.jpg">
+  <link rel="icon" type="image/png" href="assets/stars.jpg">
   <link rel="apple-touch-icon" href="assets/stars.jpg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -205,11 +205,70 @@
     ];
 
     const CERTIFICATIONS = [
-      { title: "Dicoding Certificate", org: "Dicoding", href: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
-      { title: "Digitalent Certificate", org: "Digitalent", href: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
-      { title: "RevoU Certificate", org: "RevoU", href: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" },
-      { title: "DQLab Certificate", org: "DQLab", href: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
-      { title: "IBM SkillsBuild", org: "IBM", href: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
+      {
+        id: "dicoding",
+        title: "Dicoding Certificate",
+        org: "Dicoding",
+        href: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link",
+        items: [
+          "Cloud dan Gen AI di AWS",
+          "Spec Driven Development Kiro",
+          "Pemrograman Python",
+          "Machine Learning"
+        ]
+      },
+      {
+        id: "digitalent",
+        title: "Digitalent Certificate",
+        org: "Digitalent",
+        href: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link",
+        items: [
+          "Data Analyst",
+          "Data Engineering",
+          "Data Scientist",
+          "Deep Learning",
+          "LLM"
+        ]
+      },
+      {
+        id: "revou",
+        title: "RevoU Certificate",
+        org: "RevoU",
+        href: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link",
+        items: [
+          "Intro Data Analytics",
+          "Intro Software Engineering"
+        ]
+      },
+      {
+        id: "ibm",
+        title: "IBM SkillsBuild",
+        org: "IBM",
+        href: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link",
+        items: [
+          "Data Analytics",
+          "Data Visualization",
+          "AI",
+          "Machine Learning",
+          "Deep Learning",
+          "Computer Vision",
+          "NLP"
+        ]
+      },
+      {
+        id: "dqlab",
+        title: "DQLab Certificate",
+        org: "DQLab",
+        href: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link",
+        items: [
+          "Excel",
+          "R",
+          "Python",
+          "Data Analyst",
+          "Data Science",
+          "Machine Learning & AI"
+        ]
+      },
     ];
 
     const SKILL_GROUPS = [
@@ -521,6 +580,57 @@
     }
 
     /* =========================================================================
+       CERTIFICATIONS: 5 ROWS WITH ACCORDION DETAIL DRAWERS
+    ========================================================================= */
+    function CertificationsList({ items }) {
+      const [openId, setOpenId] = useState("dicoding");
+
+      return (
+        <div className="cert-list">
+          {items.map((c) => {
+            const isOpen = openId === c.id;
+            return (
+              <div key={c.id} className={`cert-row-card liquid-glass-clear ${isOpen ? "open" : ""}`}>
+                <button
+                  type="button"
+                  className="cert-row-header"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenId(isOpen ? null : c.id)}
+                >
+                  <div className="cert-icon-wrap liquid-glass-sub"><Award size={24} color="#fff" /></div>
+                  <div className="cert-content">
+                    <h4>{c.title}</h4>
+                    <p>{c.org} · {c.items.length} certificates</p>
+                  </div>
+                  <span className={`cert-chevron ${isOpen ? "open" : ""}`}>
+                    <Icon name="chevron-down" size={20} color="#fff" />
+                  </span>
+                </button>
+                <div className="cert-drawer">
+                  <div className="cert-drawer-inner">
+                    <ul className="cert-points">
+                      {c.items.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                    <a
+                      href={c.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cert-drive-link hover-spring"
+                    >
+                      Open {c.org} Folder <ArrowUpRight size={16} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    /* =========================================================================
        EXPERIENCE: HORIZONTAL SCROLL CARDS WITH COLLAPSIBLE DETAILS
     ========================================================================= */
     function ExperiencesCarousel({ items }) {
@@ -814,20 +924,7 @@
           <section id="certifications" className="section">
             <div className="container">
               <Reveal><h2 className="section-title">Certifications</h2></Reveal>
-              <div className="cert-grid">
-                {CERTIFICATIONS.map((c, i) => (
-                  <Reveal key={i} delay={(i % 3) * 0.15}>
-                    <a href={c.href} target="_blank" rel="noopener noreferrer" className="cert-card liquid-glass-clear hover-spring">
-                      <div className="cert-icon-wrap liquid-glass-sub"><Award size={24} color="#fff" /></div>
-                      <div className="cert-content">
-                        <h4>{c.title}</h4>
-                        <p>{c.org}</p>
-                      </div>
-                      <ArrowUpRight size={20} className="cert-arrow" />
-                    </a>
-                  </Reveal>
-                ))}
-              </div>
+              <Reveal delay={0.1}><CertificationsList items={CERTIFICATIONS} /></Reveal>
             </div>
           </section>
 
@@ -1139,15 +1236,25 @@
             .exp-track { padding-top: 32px; }
           }
 
-          /* Certifications */
-          .cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
-          .cert-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 28px; text-decoration: none; }
+          /* Certifications: 5 stacked rows with accordion drawer */
+          .cert-list { display: flex; flex-direction: column; gap: 18px; }
+          .cert-row-card { border-radius: 28px; overflow: hidden; transition: border-color 0.35s ease, box-shadow 0.35s ease; }
+          .cert-row-card.open { border-top-color: rgba(56, 189, 248, 0.8); box-shadow: 0 24px 54px rgba(0,0,0,0.6), 0 0 28px rgba(56, 189, 248, 0.14), inset 0 2px 4px rgba(255,255,255,0.45); }
+          .cert-row-header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 28px; background: transparent; border: none; color: #fff; cursor: pointer; text-align: left; outline: none; }
+          .cert-row-header:hover { background: rgba(255, 255, 255, 0.04); }
           .cert-icon-wrap { width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
           .cert-content { flex: 1; }
-          .cert-content h4 { margin: 0; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
-          .cert-content p { margin: 6px 0 0; font-size: 14px; color: rgba(255,255,255,0.68); font-weight: 600; }
-          .cert-arrow { color: rgba(255,255,255,0.85); transition: transform 0.3s; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
-          .cert-card:hover .cert-arrow { transform: translate(4px, -4px) scale(1.1); color: #fff; }
+          .cert-content h4 { margin: 0; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+          .cert-content p { margin: 5px 0 0; font-size: 14px; color: rgba(255,255,255,0.68); font-weight: 600; }
+          .cert-chevron { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease; }
+          .cert-chevron.open { transform: rotate(180deg); background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.55); }
+          .cert-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+          .cert-row-card.open .cert-drawer { grid-template-rows: 1fr; }
+          .cert-drawer-inner { overflow: hidden; min-height: 0; padding: 0 28px; border-top: 1px solid transparent; transition: padding 0.45s ease, border-color 0.45s ease; }
+          .cert-row-card.open .cert-drawer-inner { padding: 18px 28px 26px; border-top-color: rgba(255, 255, 255, 0.14); }
+          .cert-points { margin: 0 0 18px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; color: rgba(255, 255, 255, 0.9); font-size: 15px; line-height: 1.6; }
+          .cert-points li::marker { color: #38bdf8; }
+          .cert-drive-link { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 999px; background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.06)); border-top: 1px solid rgba(255,255,255,0.5); border-left: 1px solid rgba(255,255,255,0.28); border-right: 1px solid rgba(255,255,255,0.12); border-bottom: 1px solid rgba(255,255,255,0.08); }
 
           /* Contact & Footer */
           .contact-card { padding: 60px; text-align: center; display: flex; flex-direction: column; align-items: center; }
