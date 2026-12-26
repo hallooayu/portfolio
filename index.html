@@ -1218,9 +1218,22 @@
             .marquee-cross-b { transform: translateY(20px) rotate(-4deg); }
           }
 
-          @media (max-width: 768px) {
-            .contact-logo-grid { flex-direction: column; align-items: center; gap: 16px; }
-          }
+@media (max-width: 768px) {
+  .contact-logo-grid { flex-direction: column; align-items: center; gap: 16px; }
+  .filter-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 6px;
+    gap: 6px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-container::-webkit-scrollbar { display: none; }
+  .filter-segment { flex: 0 0 auto; white-space: nowrap; font-size: 13px; padding: 9px 16px; }
+}
         `}</style>
       );
     }
