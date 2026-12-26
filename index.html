@@ -560,7 +560,7 @@
     }
 
     /* =========================================================================
-       CONTACT LOGOS (SQUARISH CARDS, FLIP TO REVEAL LINK)
+       CONTACT LOGOS (LIQUID GLASS, VERTICAL ON MOBILE, FLIP TO REVEAL LINK)
     ========================================================================= */
     function ContactLogos() {
       const [activeId, setActiveId] = useState(null);
@@ -953,7 +953,8 @@
           .dynamic-island {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9000;
             background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
-            backdrop-filter: blur(14px) saturate(170%); border: 1px solid rgba(255,255,255,0.28);
+            backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%);
+            border: 1px solid rgba(255,255,255,0.28);
             border-radius: 999px; padding: 6px 10px;
           }
           .island-links { display: flex; gap: 4px; }
@@ -965,7 +966,7 @@
 
           .liquid-glass-clear {
             background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
-            backdrop-filter: blur(14px) saturate(185%);
+            backdrop-filter: blur(14px) saturate(185%); -webkit-backdrop-filter: blur(14px) saturate(185%);
             border-top: 1.5px solid rgba(255,255,255,0.52);
             border-left: 1.5px solid rgba(255,255,255,0.32);
             border-right: 1px solid rgba(255,255,255,0.12);
@@ -975,12 +976,18 @@
           }
           .liquid-glass-sub {
             background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
-            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
           }
           .liquid-glass-box {
-            background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
-            backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.36); border-radius: 22px;
-            box-shadow: 0 10px 26px rgba(0,0,0,0.42), inset 0 1.5px 2px rgba(255,255,255,0.28);
+            background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 55%, rgba(56,189,248,0.08));
+            backdrop-filter: blur(20px) saturate(210%); -webkit-backdrop-filter: blur(20px) saturate(210%);
+            border-top: 1.5px solid rgba(255,255,255,0.62);
+            border-left: 1.5px solid rgba(255,255,255,0.4);
+            border-right: 1px solid rgba(255,255,255,0.18);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            border-radius: 22px;
+            box-shadow: 0 14px 32px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.38), inset 0 -2px 6px rgba(0,0,0,0.25);
           }
 
           .hero { padding: 130px 0 90px; min-height: 90vh; display: flex; align-items: center; }
@@ -1069,8 +1076,8 @@
 
           .marquee-cross {
             position: relative;
-            height: 116px;
-            margin: 24px 0 12px;
+            height: 132px;
+            margin: 36px 0 20px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1084,14 +1091,14 @@
             left: -7vw;
           }
           .marquee-cross-a {
-            transform: rotate(3.2deg);
+            transform: translateY(-10px) rotate(3.2deg);
             z-index: 2;
             background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(56,189,248,0.08));
           }
           .marquee-cross-b {
-            transform: rotate(-3.2deg);
+            transform: translateY(10px) rotate(-3.2deg);
             z-index: 1;
-            background: linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.02));
+            background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
           }
           .marquee-track { display: flex; width: max-content; will-change: transform; }
           .marquee-ltr { animation: marqueeLtr 26s linear infinite; }
@@ -1165,7 +1172,7 @@
           .exp-bullets { margin: 16px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: rgba(255,255,255,0.88); }
 
           .contact-card { padding: 56px 28px; text-align: center; }
-          .contact-logo-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+          .contact-logo-grid { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; }
           .contact-flip-card { width: 88px; height: 84px; perspective: 1000px; transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
           .contact-flip-card.is-flipped { width: 290px; }
           .contact-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
@@ -1176,7 +1183,14 @@
             display: flex; align-items: center; justify-content: center; border-radius: 22px;
             overflow: hidden;
           }
-          .contact-back { transform: rotateY(180deg); padding: 0 42px 0 18px; justify-content: flex-start; background: rgba(15,23,42,0.96); }
+          .contact-back {
+            transform: rotateY(180deg);
+            padding: 0 42px 0 18px;
+            justify-content: flex-start;
+            background: linear-gradient(145deg, rgba(15,23,42,0.86), rgba(30,41,59,0.72));
+            backdrop-filter: blur(20px) saturate(190%);
+            -webkit-backdrop-filter: blur(20px) saturate(190%);
+          }
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Syne', sans-serif; font-size: 13px; color: #fff; }
           .contact-landing-url { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -1193,13 +1207,19 @@
           .lightbox-caption button { width: 42px; height: 42px; border-radius: 22px; border: none; background: rgba(255,255,255,0.14); color: #fff; font-size: 22px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
           @media (max-width: 960px) {
-            .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 60px; }
+            .hero { padding-top: 90px; }
+            .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+            .hero-card-col { order: -1; margin-bottom: 12px; }
             .hero-sub { margin: 0 auto 32px; }
             .hero-cta { justify-content: center; }
             .dynamic-island { width: 92%; overflow-x: auto; }
-            .marquee-cross { height: 104px; }
-            .marquee-cross-a { transform: rotate(5deg); }
-            .marquee-cross-b { transform: rotate(-5deg); }
+            .marquee-cross { height: 150px; margin: 28px 0 18px; }
+            .marquee-cross-a { transform: translateY(-20px) rotate(4deg); }
+            .marquee-cross-b { transform: translateY(20px) rotate(-4deg); }
+          }
+
+          @media (max-width: 768px) {
+            .contact-logo-grid { flex-direction: column; align-items: center; gap: 16px; }
           }
         `}</style>
       );
