@@ -115,9 +115,17 @@
 
     const SKILL_GROUPS = [
       { name: "Data & Analytics", items: [{ name: "Power BI", icon: "bar-chart-3", color: "#FBBF24" }, { name: "Looker Studio", icon: "pie-chart", color: "#60A5FA" }, { name: "Python", icon: "terminal", color: "#FDE047" }, { name: "SQL", icon: "database", color: "#2DD4BF" }, { name: "DAX", icon: "sigma", color: "#F472B6" }, { name: "Microsoft Excel", icon: "table", color: "#4ADE80" }] },
-      { name: "AI, ML & Deep Learning", items: [{ name: "TensorFlow", icon: "cpu", color: "#FB923C" }, { name: "Scikit-Learn", icon: "brain-circuit", color: "#C084FC" }, { name: "ResNet50", icon: "scan-eye", color: "#34D399" }, { name: "Gradio", icon: "sliders-horizontal", color: "#38BDF8" }, { name: "Pandas", icon: "layers", color: "#60A5FA" }, { name: "NumPy", icon: "grid", color: "#818CF8" }] },
+      { name: "AI, ML & Deep Learning", items: [{ name: "TensorFlow", icon: "cpu", color: "#FB923C" }, { name: "Scikit-Learn", icon: "brain-circuit", color: "#C084FC" }, { name: "ResNet50", icon: "scan-eye", color: "#34D399" }, { name: "Gradio", icon: "sliders-horizontal", color: "#38BDF8" }, { name: "Pandas", icon: "layers", color: "#60A5FA" }, { name: "NumPy", icon: "grid", color: "#818CF8" }, { name: "Matplotlib", icon: "line-chart", color: "#38BDF8" }, { name: "Seaborn", icon: "area-chart", color: "#2DD4BF" }] },
       { name: "Marketing & Productivity", items: [{ name: "Google Workspace", icon: "cloud", color: "#38BDF8" }, { name: "Meta Business Suite", icon: "megaphone", color: "#A78BFA" }, { name: "Canva", icon: "palette", color: "#E879F9" }, { name: "Microsoft PowerPoint", icon: "presentation", color: "#FB923C" }] }
     ];
+
+    const SKILL_PROJECTS = {
+      "DAX": ["transjakarta", "shopping-behavior"],
+      "Microsoft Excel": ["transjakarta", "shopping-behavior", "global-ads"],
+      "TensorFlow": ["leaf-disease"],
+      "Pandas": ["dicoding-ml"], "NumPy": ["dicoding-ml"], "Matplotlib": ["dicoding-ml"], "Seaborn": ["dicoding-ml"], "Scikit-Learn": ["dicoding-ml"]
+    };
+    const projectsFor = (name) => PROJECTS.filter((p) => SKILL_PROJECTS[name] ? SKILL_PROJECTS[name].includes(p.id) : p.tools.includes(name));
 
     const CERTIFICATIONS = [
       { id: "dicoding", title: "Dicoding", image: "assets/dicoding.png", accent: "#67E8F9", constellation: "CYGNUS", icon: "code-2", items: [{ name: "Cloud dan Gen AI di AWS", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }, { name: "Spec Driven Development Kiro", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }, { name: "Pemrograman Python", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }, { name: "Machine Learning", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }] },
@@ -1181,10 +1189,10 @@
                   {g.items.some((s) => s.name === skill) && (
                     <div className="skill-panel" aria-live="polite">
                       <strong>{skill}</strong>
-                      {PROJECTS.filter((p) => p.tools.includes(skill)).map((p) => (
+                      {projectsFor(skill).map((p) => (
                         <button type="button" key={p.id} onClick={() => { setFilter(p.tag); scrollTo("projects"); }}>{p.title}</button>
                       ))}
-                      {!PROJECTS.some((p) => p.tools.includes(skill)) && <span>Part of my {g.name} toolkit</span>}
+                      {!projectsFor(skill).length && <span>Part of my {g.name} toolkit</span>}
                     </div>
                   )}
                 </div>
