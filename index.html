@@ -5,7 +5,7 @@
   <link rel="apple-touch-icon" href="assets/star.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ayu Nadia Irawan - Portfolio</title>
+  <title>Ayu Nadia Irawan | Portfolio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -319,8 +319,9 @@
       { id: "contact", label: "Contact" }
     ];
 
-    const MARQUEE_ITEMS = ["DATA ANALYST", "MACHINE LEARNING", "DEEP LEARNING", "POWER BI", "LOOKER STUDIO", "PYTHON", "SQL", "DAX"];
-
+const MARQUEE_TOP = ["DATA ANALYST", "DATA SCIENTIST", "MACHINE LEARNING", "DEEP LEARNING", "AI"];
+const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
+    
     /* =========================================================================
        TYPEWRITER TITLE
     ========================================================================= */
@@ -723,15 +724,26 @@
             </div>
           </section>
 
-          <div className="marquee-wrap liquid-glass-clear" aria-hidden="true">
-            <div className="marquee-track">
-              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-                <span className="marquee-item" key={idx}>
-                  {item}<span className="marquee-dot liquid-glass-sub" />
-                </span>
-              ))}
-            </div>
-          </div>
+<div className="marquee-stack" aria-hidden="true">
+  <div className="marquee-wrap liquid-glass-clear marquee-top">
+    <div className="marquee-track marquee-ltr">
+      {[...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP].map((item, idx) => (
+        <span className="marquee-item" key={`top-${idx}`}>
+          {item}<span className="marquee-dot liquid-glass-sub" />
+        </span>
+      ))}
+    </div>
+  </div>
+  <div className="marquee-wrap liquid-glass-clear marquee-bottom">
+    <div className="marquee-track marquee-rtl">
+      {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map((item, idx) => (
+        <span className="marquee-item" key={`bot-${idx}`}>
+          {item}<span className="marquee-dot liquid-glass-sub" />
+        </span>
+      ))}
+    </div>
+  </div>
+</div>
 
           <section id="projects" className="section">
             <div className="container">
@@ -1041,11 +1053,15 @@
           .id-back-row { display: flex; gap: 10px; align-items: flex-start; }
           .id-back-hint { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.55); }
 
-          .marquee-wrap { overflow: hidden; padding: 20px 0; border-radius: 0; border-left: none; border-right: none; }
-          .marquee-track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
-          @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-          .marquee-item { display: inline-flex; align-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; padding: 0 28px; white-space: nowrap; }
-          .marquee-dot { width: 8px; height: 8px; margin-left: 28px; }
+          .marquee-stack { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; }
+          .marquee-wrap { overflow: hidden; padding: 14px 0; border-radius: 0; border-left: none; border-right: none; }
+          .marquee-top { background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(56,189,248,0.05)); }
+          .marquee-bottom { background: linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.02)); }
+          .marquee-track { display: flex; width: max-content; will-change: transform; }
+          .marquee-ltr { animation: marqueeLtr 26s linear infinite; }
+          .marquee-rtl { animation: marqueeRtl 24s linear infinite; }
+          @keyframes marqueeLtr { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+          @keyframes marqueeRtl { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
           .section { padding: 110px 0; position: relative; z-index: 2; }
           .section-title { font-family: 'Syne', sans-serif; font-size: clamp(32px, 4vw, 48px); margin: 0 0 44px; font-weight: 800; }
