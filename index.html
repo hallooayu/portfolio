@@ -5,7 +5,7 @@
   <link rel="apple-touch-icon" href="assets/star.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ayu Nadia Irawan | Portfolio</title>
+  <title>Ayu Nadia Irawan - Portfolio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -319,9 +319,9 @@
       { id: "contact", label: "Contact" }
     ];
 
-const MARQUEE_TOP = ["DATA ANALYST", "DATA SCIENTIST", "MACHINE LEARNING", "DEEP LEARNING", "AI"];
-const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
-    
+    const MARQUEE_TOP = ["DATA ANALYST", "DATA SCIENTIST", "MACHINE LEARNING", "DEEP LEARNING", "AI"];
+    const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
+
     /* =========================================================================
        TYPEWRITER TITLE
     ========================================================================= */
@@ -724,26 +724,26 @@ const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
             </div>
           </section>
 
-<div className="marquee-stack" aria-hidden="true">
-  <div className="marquee-wrap liquid-glass-clear marquee-top">
-    <div className="marquee-track marquee-ltr">
-      {[...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP].map((item, idx) => (
-        <span className="marquee-item" key={`top-${idx}`}>
-          {item}<span className="marquee-dot liquid-glass-sub" />
-        </span>
-      ))}
-    </div>
-  </div>
-  <div className="marquee-wrap liquid-glass-clear marquee-bottom">
-    <div className="marquee-track marquee-rtl">
-      {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map((item, idx) => (
-        <span className="marquee-item" key={`bot-${idx}`}>
-          {item}<span className="marquee-dot liquid-glass-sub" />
-        </span>
-      ))}
-    </div>
-  </div>
-</div>
+          <div className="marquee-cross" aria-hidden="true">
+            <div className="marquee-wrap liquid-glass-clear marquee-cross-a">
+              <div className="marquee-track marquee-ltr">
+                {[...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP].map((item, idx) => (
+                  <span className="marquee-item" key={`cross-a-${idx}`}>
+                    {item}<span className="marquee-dot liquid-glass-sub" />
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="marquee-wrap liquid-glass-clear marquee-cross-b">
+              <div className="marquee-track marquee-rtl">
+                {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map((item, idx) => (
+                  <span className="marquee-item" key={`cross-b-${idx}`}>
+                    {item}<span className="marquee-dot liquid-glass-sub" />
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
 
           <section id="projects" className="section">
             <div className="container">
@@ -932,7 +932,7 @@ const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
     function GlobalStyles() {
       return (
         <style>{`
-          .portfolio-root { font-family: 'Plus Jakarta Sans', sans-serif; color: #fff; min-height: 100vh; }
+          .portfolio-root { font-family: 'Plus Jakarta Sans', sans-serif; color: #fff; min-height: 100vh; overflow-x: clip; }
           .portfolio-root * { box-sizing: border-box; }
           .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
 
@@ -1053,15 +1053,39 @@ const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
           .id-back-row { display: flex; gap: 10px; align-items: flex-start; }
           .id-back-hint { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.55); }
 
-          .marquee-stack { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; }
-          .marquee-wrap { overflow: hidden; padding: 14px 0; border-radius: 0; border-left: none; border-right: none; }
-          .marquee-top { background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(56,189,248,0.05)); }
-          .marquee-bottom { background: linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.02)); }
+          .marquee-cross {
+            position: relative;
+            height: 116px;
+            margin: 24px 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            z-index: 3;
+          }
+          .marquee-wrap { overflow: hidden; padding: 13px 0; border-radius: 0; border-left: none; border-right: none; }
+          .marquee-cross .marquee-wrap {
+            position: absolute;
+            width: 114vw;
+            left: -7vw;
+          }
+          .marquee-cross-a {
+            transform: rotate(3.2deg);
+            z-index: 2;
+            background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(56,189,248,0.08));
+          }
+          .marquee-cross-b {
+            transform: rotate(-3.2deg);
+            z-index: 1;
+            background: linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.02));
+          }
           .marquee-track { display: flex; width: max-content; will-change: transform; }
           .marquee-ltr { animation: marqueeLtr 26s linear infinite; }
           .marquee-rtl { animation: marqueeRtl 24s linear infinite; }
           @keyframes marqueeLtr { from { transform: translateX(-50%); } to { transform: translateX(0); } }
           @keyframes marqueeRtl { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+          .marquee-item { display: inline-flex; align-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; padding: 0 28px; white-space: nowrap; }
+          .marquee-dot { width: 8px; height: 8px; margin-left: 28px; }
 
           .section { padding: 110px 0; position: relative; z-index: 2; }
           .section-title { font-family: 'Syne', sans-serif; font-size: clamp(32px, 4vw, 48px); margin: 0 0 44px; font-weight: 800; }
@@ -1146,6 +1170,9 @@ const MARQUEE_BOTTOM = ["EXCEL", "POWER BI", "LOOKER"];
             .hero-sub { margin: 0 auto 32px; }
             .hero-cta { justify-content: center; }
             .dynamic-island { width: 92%; overflow-x: auto; }
+            .marquee-cross { height: 104px; }
+            .marquee-cross-a { transform: rotate(5deg); }
+            .marquee-cross-b { transform: rotate(-5deg); }
           }
         `}</style>
       );
