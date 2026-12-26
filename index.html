@@ -255,7 +255,6 @@
         id: "dicoding",
         title: "Dicoding",
         driveUrl: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link",
-        preview: { title: "Dicoding Certificates Preview", src: "assets/dicoding.png" },
         items: [
           { name: "Cloud dan Gen AI di AWS", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
           { name: "Spec Driven Development Kiro", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
@@ -267,7 +266,6 @@
         id: "digitalent",
         title: "Digitalent",
         driveUrl: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link",
-        preview: { title: "Digitalent Certificates Preview", src: "assets/digitalent.png" },
         items: [
           { name: "Data Analyst", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
           { name: "Data Engineering", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
@@ -280,7 +278,6 @@
         id: "revou",
         title: "RevoU",
         driveUrl: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link",
-        preview: { title: "RevoU Certificates Preview", src: "assets/revou.png" },
         items: [
           { name: "Intro Data Analytics", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" },
           { name: "Intro Software Engineering", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" }
@@ -290,7 +287,6 @@
         id: "ibm",
         title: "IBM SkillsBuild",
         driveUrl: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link",
-        preview: { title: "IBM SkillsBuild Certificates Preview", src: "assets/ibmskillsbuild.png" },
         items: [
           { name: "Data Analytics", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
           { name: "Data Visualization", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
@@ -305,7 +301,6 @@
         id: "dqlab",
         title: "DQLab",
         driveUrl: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link",
-        preview: { title: "DQLab Certificates Preview", src: "assets/dqlab.png" },
         items: [
           { name: "Excel", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
           { name: "R", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
@@ -684,7 +679,6 @@
       const [openCert, setOpenCert] = useState("dicoding");
       const [openExp, setOpenExp] = useState(null);
       const [lightbox, setLightbox] = useState(null);
-      const [certModal, setCertModal] = useState(null);
       const [activeSection, setActiveSection] = useState("top");
       const expRef = useRef(null);
 
@@ -861,38 +855,37 @@
                 {CERTIFICATIONS.map((c) => {
                   const isOpen = openCert === c.id;
                   return (
-                    <div key={c.id} className={`cert-col-card liquid-glass-clear ${isOpen ? "open" : ""}`}>
-                      <button type="button" className="cert-col-header" onClick={() => setOpenCert(isOpen ? null : c.id)}>
-                        <div className="cert-icon-wrap liquid-glass-sub"><Icon name="award" size={20} color="#fff" /></div>
-                        <h4>{c.title}</h4>
-                        <span className={`cert-chevron ${isOpen ? "open" : ""}`}>
-                          <Icon name="chevron-down" size={16} color="#fff" />
-                        </span>
-                      </button>
-                      <div className="cert-drawer">
-                        <div className="cert-drawer-inner">
-                          <ul className="cert-bullet-list">
-                            {c.items.map((item, idx) => (
-                              <li key={idx}>
-                                <a href={item.url} target="_blank" rel="noopener noreferrer" className="cert-bullet-link">
-                                  <span>{item.name}</span>
-                                  <ExternalLinkIcon size={12} color="#bae6fd" />
+                    <div key={c.id} className={`cert-folder-wrap ${isOpen ? "open" : ""}`}>
+                      <div className="cert-folder-tab" />
+                      <div className="cert-folder-card liquid-glass-clear">
+                        <button type="button" className="cert-col-header" onClick={() => setOpenCert(isOpen ? null : c.id)}>
+                          <div className="cert-icon-wrap liquid-glass-sub"><Icon name="folder" size={19} color="#7dd3fc" /></div>
+                          <h4>{c.title}</h4>
+                          <span className={`cert-chevron ${isOpen ? "open" : ""}`}>
+                            <Icon name="chevron-down" size={16} color="#fff" />
+                          </span>
+                        </button>
+                        <div className="cert-drawer">
+                          <div className="cert-drawer-inner">
+                            <ul className="cert-bullet-list">
+                              {c.items.map((item, idx) => (
+                                <li key={idx}>
+                                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="cert-bullet-link">
+                                    <span>{item.name}</span>
+                                    <ExternalLinkIcon size={12} color="#bae6fd" />
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                            {c.driveUrl && (
+                              <div className="cert-folder-foot">
+                                <a href={c.driveUrl} target="_blank" rel="noopener noreferrer" className="cert-drive-link">
+                                  <span>Drive folder</span>
+                                  <ExternalLinkIcon size={12} color="#fff" />
                                 </a>
-                              </li>
-                            ))}
-                          </ul>
-                          {c.preview?.src && (
-                            <div className="cert-preview-bar">
-                              <button
-                                type="button"
-                                className="cert-preview-btn liquid-glass-sub"
-                                onClick={() => setCertModal(c)}
-                              >
-                                <Icon name="image" size={14} color="#fff" />
-                                <span>Preview certificates</span>
-                              </button>
-                            </div>
-                          )}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -958,39 +951,6 @@
                 <div className="lightbox-caption">
                   <p>{lightbox.title}</p>
                   <button type="button" onClick={() => setLightbox(null)}>×</button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {certModal && (
-            <div className="lightbox" onClick={() => setCertModal(null)}>
-              <div className="cert-modal liquid-glass-clear" onClick={(e) => e.stopPropagation()}>
-                <div className="cert-modal-head">
-                  <div>
-                    <p className="cert-modal-provider">{certModal.title}</p>
-                    <h3 className="cert-modal-title">{certModal.preview?.title || "Certificate Preview"}</h3>
-                  </div>
-                  <button type="button" className="cert-modal-close" onClick={() => setCertModal(null)}>×</button>
-                </div>
-
-                <div className="cert-modal-stage">
-                  <img
-                    src={certModal.preview.src}
-                    alt={certModal.preview.title || certModal.title}
-                    className="cert-modal-img"
-                    onError={(e) => { e.currentTarget.style.opacity = "0.25"; }}
-                  />
-                </div>
-
-                <div className="cert-modal-foot">
-                  <span>{certModal.items.length} certificates</span>
-                  {certModal.driveUrl && (
-                    <a href={certModal.driveUrl} target="_blank" rel="noopener noreferrer" className="project-ext-link">
-                      <span>Open Drive folder</span>
-                      <ExternalLinkIcon size={12} color="#fff" />
-                    </a>
-                  )}
                 </div>
               </div>
             </div>
@@ -1193,33 +1153,56 @@
           .skill-chip { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 14px; border-radius: 26px; font-weight: 700; }
           .skill-icon { width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 
-          .cert-columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
+          /* Folder-style Certifications (no preview, no counts) */
+          .cert-columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: start; }
           @media (max-width: 1120px) { .cert-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
           @media (max-width: 768px) { .cert-columns { grid-template-columns: 1fr; } }
-          .cert-col-card { border-radius: 26px; overflow: hidden; }
-          .cert-col-header { width: 100%; display: flex; align-items: center; gap: 12px; padding: 20px 18px; background: transparent; border: none; color: #fff; cursor: pointer; text-align: left; }
-          .cert-col-header h4 { margin: 0; font-family: 'Syne', sans-serif; font-size: 15.5px; flex: 1; }
-          .cert-icon-wrap { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
-          .cert-chevron { transition: transform 0.3s ease; }
-          .cert-col-card.open .cert-chevron { transform: rotate(180deg); }
-          .cert-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
-          .cert-col-card.open .cert-drawer { grid-template-rows: 1fr; }
-          .cert-drawer-inner { overflow: hidden; }
-          .cert-bullet-list { list-style: disc; margin: 0; padding: 0 18px 16px 32px; display: flex; flex-direction: column; gap: 8px; }
-          .cert-bullet-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.08); }
-          .cert-preview-bar { padding: 0 18px 18px; }
-          .cert-preview-btn {
-            width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 9px 14px; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+          .cert-folder-wrap { position: relative; display: flex; flex-direction: column; }
+          .cert-folder-tab {
+            width: 56%;
+            height: 16px;
+            margin-left: 14px;
+            border-radius: 14px 14px 0 0;
+            background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.06));
+            border-top: 1.5px solid rgba(255,255,255,0.48);
+            border-left: 1.5px solid rgba(255,255,255,0.3);
+            border-right: 1px solid rgba(255,255,255,0.18);
+            transform: translateY(2px);
+            transition: transform 0.28s ease;
           }
-          .cert-modal { max-width: 760px; width: 100%; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-          .cert-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-          .cert-modal-provider { margin: 0; font-size: 12px; font-weight: 700; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.08em; }
-          .cert-modal-title { margin: 4px 0 0; font-family: 'Syne', sans-serif; font-size: 19px; }
-          .cert-modal-close { width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-          .cert-modal-stage { display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); border-radius: 20px; padding: 12px; min-height: 240px; }
-          .cert-modal-img { max-height: 60vh; max-width: 100%; border-radius: 14px; object-fit: contain; display: block; }
-          .cert-modal-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: rgba(255,255,255,0.75); }
+          .cert-folder-wrap:hover .cert-folder-tab,
+          .cert-folder-wrap.open .cert-folder-tab {
+            transform: translateY(0);
+          }
+          .cert-folder-card { border-radius: 22px; overflow: hidden; }
+          .cert-col-header { width: 100%; display: flex; align-items: center; gap: 11px; padding: 18px 16px; background: transparent; border: none; color: #fff; cursor: pointer; text-align: left; }
+          .cert-col-header h4 { margin: 0; font-family: 'Syne', sans-serif; font-size: 15px; flex: 1; }
+          .cert-icon-wrap { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+          .cert-chevron { transition: transform 0.3s ease; }
+          .cert-folder-wrap.open .cert-chevron { transform: rotate(180deg); }
+          .cert-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+          .cert-folder-wrap.open .cert-drawer { grid-template-rows: 1fr; }
+          .cert-drawer-inner { overflow: hidden; }
+          .cert-bullet-list { list-style: none; margin: 0; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 7px; }
+          .cert-bullet-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 7px 11px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); transition: background 0.2s ease, border-color 0.2s ease; }
+          .cert-bullet-link:hover { background: rgba(56,189,248,0.18); border-color: rgba(125,211,252,0.45); }
+          .cert-folder-foot { padding: 0 14px 16px; }
+          .cert-drive-link {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            text-decoration: none;
+            color: #e0f2fe;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.24);
+          }
+          .cert-drive-link:hover { background: rgba(255,255,255,0.2); }
 
           .exp-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
           .exp-arrow { width: 44px; height: 44px; border: none; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
