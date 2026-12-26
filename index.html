@@ -257,7 +257,6 @@
         title: "Dicoding",
         image: "assets/dicoding.png",
         accent: "#67E8F9",
-        driveUrl: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link",
         items: [
           { name: "Cloud dan Gen AI di AWS", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
           { name: "Spec Driven Development Kiro", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
@@ -270,7 +269,6 @@
         title: "Digitalent",
         image: "assets/digitalent.png",
         accent: "#7DD3FC",
-        driveUrl: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link",
         items: [
           { name: "Data Analyst", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
           { name: "Data Engineering", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
@@ -284,7 +282,6 @@
         title: "RevoU",
         image: "assets/revou.png",
         accent: "#FCD34D",
-        driveUrl: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link",
         items: [
           { name: "Intro Data Analytics", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" },
           { name: "Intro Software Engineering", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" }
@@ -295,7 +292,6 @@
         title: "IBM SkillsBuild",
         image: "assets/ibmskillsbuild.png",
         accent: "#A5B4FC",
-        driveUrl: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link",
         items: [
           { name: "Data Analytics", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
           { name: "Data Visualization", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
@@ -311,7 +307,6 @@
         title: "DQLab",
         image: "assets/dqlab.png",
         accent: "#6EE7B7",
-        driveUrl: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link",
         items: [
           { name: "Excel", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
           { name: "R", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
@@ -386,46 +381,45 @@
     }
 
     /* =========================================================================
-       FOLDER-STYLE CERTIFICATE CARD (REFERENSI image_3d3f52.png + FOOT + DRAWER)
+       FOLDER-STYLE CERTIFICATE CARD (CLEAN PHOTO, UNIFIED FOLDER FOOT, NO DRIVE BTN)
     ========================================================================= */
     function CertificateFolderCard({ cert, isOpen, onToggle }) {
       const [imgFailed, setImgFailed] = useState(false);
 
       return (
-        <div className={`cert-folder-card-wrap ${isOpen ? "is-open" : ""}`} style={{ "--cert-accent": cert.accent }}>
-          <div className="cert-folder-visual">
-            {/* Tumpukan sertifikat di bagian atas (seperti referensi) */}
-            <div className="cert-stack-backdrop" aria-hidden="true">
-              <div className="cert-stack-sheet cert-stack-sheet-back" />
-              <div className="cert-stack-sheet cert-stack-sheet-mid" />
+        <div
+          className={`cert-folder-item ${isOpen ? "is-open" : ""}`}
+          style={{ "--cert-accent": cert.accent }}
+        >
+          <div className="cert-folder-stage">
+            <div className="cert-photo-frame">
               {!imgFailed ? (
                 <img
                   src={cert.image}
-                  alt={`${cert.title} certificates`}
-                  className="cert-stack-img"
+                  alt={`${cert.title} certificate`}
+                  className="cert-photo-img"
                   loading="lazy"
                   onError={() => setImgFailed(true)}
                 />
               ) : (
-                <div className="cert-stack-fallback">
+                <div className="cert-photo-fallback">
                   <Icon name="award" size={26} color={cert.accent} />
                   <span>{cert.title}</span>
                 </div>
               )}
             </div>
 
-            {/* Kantung folder liquid glass + Foot */}
-            <div className="cert-folder-pocket">
-              <div className="cert-folder-pocket-tab" />
+            <div className="cert-folder-shell">
+              <div className="cert-folder-flap" />
               <div className="cert-folder-foot">
                 <button
                   type="button"
                   onClick={onToggle}
-                  className="cert-foot-trigger"
+                  className="cert-foot-btn"
                   aria-expanded={isOpen}
                 >
-                  <span className="cert-foot-title">{cert.title}</span>
-                  <span className="cert-foot-pill">
+                  <span className="cert-foot-label">{cert.title}</span>
+                  <span className="cert-foot-controls">
                     <span className="cert-dots" aria-hidden="true">
                       <i /><i /><i />
                     </span>
@@ -436,26 +430,24 @@
             </div>
           </div>
 
-          {/* Drawer daftar sertifikat per platform */}
           <div className="cert-drawer-panel">
-            <div className="cert-drawer-panel-inner">
+            <div className="cert-drawer-inner">
               <ul className="cert-bullet-list">
                 {cert.items.map((item, idx) => (
                   <li key={idx}>
                     <span className="cert-dot" />
-                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="cert-bullet-link">
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cert-bullet-link"
+                    >
                       <span>{item.name}</span>
                       <ExternalLinkIcon size={12} color={cert.accent} />
                     </a>
                   </li>
                 ))}
               </ul>
-              {cert.driveUrl && (
-                <a href={cert.driveUrl} target="_blank" rel="noopener noreferrer" className="cert-drive-btn">
-                  <span>Open Drive folder</span>
-                  <ExternalLinkIcon size={12} color="#fff" />
-                </a>
-              )}
             </div>
           </div>
         </div>
@@ -764,7 +756,7 @@
     ========================================================================= */
     function Portfolio() {
       const [filter, setFilter] = useState("all");
-      const [openCert, setOpenCert] = useState("dicoding");
+      const [openCert, setOpenCert] = useState("digitalent");
       const [openExp, setOpenExp] = useState(null);
       const [lightbox, setLightbox] = useState(null);
       const [activeSection, setActiveSection] = useState("top");
@@ -1214,160 +1206,131 @@
           .skill-icon { width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 
           /* =====================================================================
-             CERTIFICATION FOLDERS (image_3d3f52.png STYLE + FOOT + NO COUNTS)
+             CERTIFICATION FOLDERS (NO GREY SHADOW, UNIFIED FOLDER FOOT, NO DRIVE)
           ===================================================================== */
           .cert-folder-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 20px;
+            gap: 18px;
             align-items: start;
           }
           @media (max-width: 1120px) {
             .cert-folder-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
           }
           @media (max-width: 768px) {
-            .cert-folder-grid { grid-template-columns: 1fr; gap: 26px; }
+            .cert-folder-grid { grid-template-columns: 1fr; gap: 24px; }
           }
 
-          .cert-folder-card-wrap {
+          .cert-folder-item {
             display: flex;
             flex-direction: column;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
           }
-          .cert-folder-card-wrap:hover {
-            transform: translateY(-6px);
+          .cert-folder-item:hover {
+            transform: translateY(-4px);
           }
 
-          .cert-folder-visual {
+          .cert-folder-stage {
             position: relative;
-            padding-top: 38px;
+            width: 100%;
           }
 
-          .cert-stack-backdrop {
+          .cert-photo-frame {
             position: relative;
-            height: 158px;
-            border-radius: 22px 22px 0 0;
-            padding: 10px 12px 0;
-            overflow: visible;
+            width: 100%;
+            height: 152px;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.04);
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            border-left: 1px solid rgba(255, 255, 255, 0.14);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
           }
 
-          .cert-stack-sheet {
-            position: absolute;
-            inset: 0 10px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-            transition: transform 0.32s ease;
-          }
-          .cert-stack-sheet-back {
-            transform: translateY(-22px) rotate(-4deg) scale(0.94);
-            opacity: 0.65;
-          }
-          .cert-stack-sheet-mid {
-            transform: translateY(-11px) rotate(2.5deg) scale(0.97);
-            opacity: 0.85;
-          }
-          .cert-folder-card-wrap:hover .cert-stack-sheet-back {
-            transform: translateY(-28px) rotate(-6deg) scale(0.95);
-          }
-          .cert-folder-card-wrap:hover .cert-stack-sheet-mid {
-            transform: translateY(-15px) rotate(3.5deg) scale(0.98);
-          }
-
-          .cert-stack-img {
-            position: relative;
-            z-index: 2;
+          .cert-photo-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             object-position: center top;
-            border-radius: 18px;
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
             display: block;
           }
-          .cert-stack-fallback {
-            position: relative;
-            z-index: 2;
+
+          .cert-photo-fallback {
             width: 100%;
             height: 100%;
-            border-radius: 18px;
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
+            background: linear-gradient(155deg, rgba(30, 41, 59, 0.72), rgba(10, 15, 25, 0.92));
             font-family: 'Syne', sans-serif;
-            font-size: 14px;
+            font-size: 13px;
           }
 
-          .cert-folder-pocket {
+          .cert-folder-shell {
             position: relative;
-            z-index: 4;
-            margin-top: -54px;
+            z-index: 3;
+            margin-top: -32px;
           }
 
-          .cert-folder-pocket-tab {
-            width: 58%;
-            height: 18px;
-            border-radius: 16px 16px 0 0;
-            background: linear-gradient(180deg, rgba(38, 44, 56, 0.86), rgba(20, 25, 34, 0.82));
-            backdrop-filter: blur(18px) saturate(180%);
-            -webkit-backdrop-filter: blur(18px) saturate(180%);
-            border-top: 1.5px solid rgba(255, 255, 255, 0.42);
-            border-left: 1.5px solid rgba(255, 255, 255, 0.26);
+          .cert-folder-flap {
+            width: 56%;
+            height: 15px;
+            border-radius: 14px 14px 0 0;
+            background: rgba(16, 20, 29, 0.88);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.36);
+            border-left: 1.5px solid rgba(255, 255, 255, 0.22);
             border-right: 1px solid rgba(255, 255, 255, 0.14);
           }
 
-          /* FOOT FOLDER */
           .cert-folder-foot {
-            border-radius: 0 22px 24px 24px;
-            padding: 16px 16px 18px;
-            background: linear-gradient(160deg, rgba(38, 44, 56, 0.78), rgba(12, 16, 24, 0.9));
-            backdrop-filter: blur(22px) saturate(190%);
-            -webkit-backdrop-filter: blur(22px) saturate(190%);
-            border-top: 1.5px solid rgba(255, 255, 255, 0.48);
-            border-left: 1.5px solid rgba(255, 255, 255, 0.28);
-            border-right: 1px solid rgba(255, 255, 255, 0.14);
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.14);
-            box-shadow:
-              0 18px 38px rgba(0, 0, 0, 0.6),
-              inset 0 1.5px 4px rgba(255, 255, 255, 0.26);
+            border-radius: 0 20px 22px 22px;
+            background: linear-gradient(180deg, rgba(22, 27, 38, 0.88), rgba(9, 12, 18, 0.96));
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.42);
+            border-left: 1.5px solid rgba(255, 255, 255, 0.24);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.18);
           }
 
-          .cert-foot-trigger {
+          .cert-foot-btn {
             width: 100%;
+            min-height: 68px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             background: transparent;
             border: none;
-            padding: 0;
             color: #fff;
             cursor: pointer;
             text-align: left;
           }
 
-          .cert-foot-title {
+          .cert-foot-label {
             font-family: 'Syne', sans-serif;
             font-size: 16px;
             font-weight: 800;
+            line-height: 1.15;
             letter-spacing: 0.2px;
             color: #fff;
           }
 
-          .cert-foot-pill {
+          .cert-foot-controls {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 8px 11px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 7px 10px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            flex-shrink: 0;
           }
 
           .cert-dots {
@@ -1380,39 +1343,40 @@
             width: 4.5px;
             height: 4.5px;
             border-radius: 50%;
-            border: 1.3px solid rgba(255, 255, 255, 0.85);
+            border: 1.25px solid rgba(255, 255, 255, 0.85);
           }
 
           .cert-drawer-panel {
             display: grid;
             grid-template-rows: 0fr;
-            transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
           }
-          .cert-folder-card-wrap.is-open .cert-drawer-panel {
+          .cert-folder-item.is-open .cert-drawer-panel {
             grid-template-rows: 1fr;
           }
-          .cert-drawer-panel-inner {
+
+          .cert-drawer-inner {
             overflow: hidden;
             margin-top: 8px;
-            border-radius: 20px;
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            background: rgba(12, 16, 24, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             padding: 0 12px;
             opacity: 0;
-            transition: padding 0.3s ease, opacity 0.3s ease;
+            transition: padding 0.28s ease, opacity 0.28s ease;
           }
-          .cert-folder-card-wrap.is-open .cert-drawer-panel-inner {
+          .cert-folder-item.is-open .cert-drawer-inner {
             padding: 12px;
             opacity: 1;
           }
 
           .cert-bullet-list {
             list-style: none;
-            margin: 0 0 10px;
+            margin: 0;
             padding: 0;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
           }
           .cert-bullet-list li {
             display: flex;
@@ -1442,22 +1406,6 @@
             color: var(--cert-accent, #7dd3fc);
             text-decoration: underline;
           }
-          .cert-drive-btn {
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border-radius: 999px;
-            text-decoration: none;
-            color: #e0f2fe;
-            font-size: 12px;
-            font-weight: 700;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.24);
-          }
-          .cert-drive-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
           .exp-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
           .exp-arrow { width: 44px; height: 44px; border: none; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
