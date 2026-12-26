@@ -958,25 +958,31 @@
           .island-link.active, .island-link:hover { color: #fff; background: rgba(255,255,255,0.14); }
 
           .liquid-glass-clear {
-            background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
-            backdrop-filter: blur(14px) saturate(185%);
-            border-top: 1.5px solid rgba(255,255,255,0.52);
-            border-left: 1.5px solid rgba(255,255,255,0.32);
-            border-right: 1px solid rgba(255,255,255,0.12);
-            border-bottom: 1.5px solid rgba(255,255,255,0.08);
+            background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.015));
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-top: 1.5px solid rgba(255,255,255,0.45);
+            border-left: 1.5px solid rgba(255,255,255,0.25);
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1.5px solid rgba(255,255,255,0.06);
             border-radius: 32px;
-            box-shadow: 0 24px 48px rgba(0,0,0,0.55), inset 0 1.5px 3px rgba(255,255,255,0.32);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.4), inset 0 1.5px 4px rgba(255,255,255,0.3);
           }
           .liquid-glass-sub {
             background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
             backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
           }
           .liquid-glass-box {
-            background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
-            backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.36); border-radius: 22px;
-            box-shadow: 0 10px 26px rgba(0,0,0,0.42), inset 0 1.5px 2px rgba(255,255,255,0.28);
+            background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+            backdrop-filter: blur(18px) saturate(190%);
+            -webkit-backdrop-filter: blur(18px) saturate(190%);
+            border-top: 1.5px solid rgba(255,255,255,0.55);
+            border-left: 1.5px solid rgba(255,255,255,0.32);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.35), inset 0 1.5px 3px rgba(255,255,255,0.38);
           }
-
           .hero { padding: 130px 0 90px; min-height: 90vh; display: flex; align-items: center; }
           .hero-inner { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 48px; align-items: center; }
           .hero-title {
@@ -1157,14 +1163,14 @@
           .exp-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
           .exp-bullets { margin: 16px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: rgba(255,255,255,0.88); }
 
-          .contact-card { padding: 56px 28px; text-align: center; }
-          .contact-logo-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+          .contact-card { padding: 48px 24px; text-align: center; }
+          .contact-logo-grid { display: flex; flex-direction: column; align-items:center: center; justify-content: center; gap: 18px; }
           .contact-flip-card { width: 88px; height: 84px; perspective: 1000px; transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
-          .contact-flip-card.is-flipped { width: 272px; }
+          .contact-flip-card.is-flipped { width: min(100%, 290px; }
           .contact-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
           .contact-flip-card.is-flipped .contact-flip-inner { transform: rotateY(180deg); }
           .contact-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 22px; }
-          .contact-back { transform: rotateY(180deg); padding: 0 40px 0 20px; justify-content: flex-start; background: rgba(15,23,42,0.92); }
+          .contact-back { transform: rotateY(180deg); padding: 0 42px 0 20px; justify-content: flex-start; background: linear-gradient(145deg, rgba(15,23,42,0.55), rgba(2,6,23,0,45)); }
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Syne', sans-serif; font-size: 13px; color: #fff; }
           .contact-landing-url { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
