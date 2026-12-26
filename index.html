@@ -18,22 +18,10 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #020205;
-      overflow-x: hidden;
-      cursor: default;
-    }
-
+    body { margin: 0; padding: 0; background: #020205; overflow-x: hidden; cursor: default; }
     body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-      opacity: 0.04;
     }
   </style>
 </head>
@@ -51,10 +39,7 @@
       useEffect(() => {
         if (ref.current && window.lucide) {
           ref.current.innerHTML = `<i data-lucide="${name}"></i>`;
-          window.lucide.createIcons({
-            root: ref.current,
-            attrs: { width: size, height: size, color, class: className, "stroke-width": 2.4 }
-          });
+          window.lucide.createIcons({ root: ref.current, attrs: { width: size, height: size, color, class: className, "stroke-width": 2.4 } });
         }
       }, [name, size, color, className]);
       return <span ref={ref} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...style }} />;
@@ -62,25 +47,13 @@
 
     const ExternalLinkIcon = ({ size = 12, color = "currentColor" }) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-        <path
-          d="M14 5H19V10M19 5L10 14M10 7H6C5.44772 7 5 7.44772 5 8V18C5 18.5523 5.44772 19 6 19H16C16.5523 19 17 18.5523 17 18V14"
-          stroke={color}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <path d="M14 5H19V10M19 5L10 14M10 7H6C5.44772 7 5 7.44772 5 8V18C5 18.5523 5.44772 19 6 19H16C16.5523 19 17 18.5523 17 18V14" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
 
     const GmailLogo = ({ size = 30, color = "#F87171" }) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M3 7.5L12 14.25L21 7.5M4.5 19.5H19.5C20.3284 19.5 21 18.8284 21 18V6C21 5.17157 20.3284 4.5 19.5 4.5H4.5C3.67157 4.5 3 5.17157 3 6V18C3 18.8284 3.67157 19.5 4.5 19.5Z"
-          stroke={color}
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <path d="M3 7.5L12 14.25L21 7.5M4.5 19.5H19.5C20.3284 19.5 21 18.8284 21 18V6C21 5.17157 20.3284 4.5 19.5 4.5H4.5C3.67157 4.5 3 5.17157 3 6V18C3 18.8284 3.67157 19.5 4.5 19.5Z" stroke={color} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
 
@@ -92,11 +65,7 @@
 
     const GitHubLogo = ({ size = 30, color = "#E2E8F0" }) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
-        <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M12 2C6.477 2 2 6.484 2 12.017C2 16.44 4.865 20.189 8.839 21.504C9.339 21.596 9.521 21.287 9.521 21.02C9.521 20.782 9.512 19.975 9.512 19.114C7.026 19.561 6.374 18.557 6.172 17.983C6.06 17.697 5.574 16.809 5.15 16.571C4.8 16.383 4.3 15.92 5.137 15.908C5.927 15.896 6.491 16.635 6.679 16.935C7.584 18.455 9.028 18.028 9.6 17.771C9.691 17.115 9.954 16.67 10.241 16.419C8.034 16.168 5.728 15.315 5.728 11.495C5.728 10.407 6.116 9.511 6.754 8.813C6.654 8.562 6.304 7.535 6.854 6.159C6.854 6.159 7.691 5.89 9.604 7.185C10.404 6.961 11.254 6.849 12.104 6.849C12.954 6.849 13.804 6.961 14.604 7.185C16.517 5.878 17.354 6.159 17.354 6.159C17.904 7.535 17.554 8.562 17.454 8.813C18.092 9.511 18.479 10.395 18.479 11.495C18.479 15.327 16.162 16.168 13.954 16.419C14.316 16.731 14.629 17.333 14.629 18.263C14.629 19.593 14.616 20.663 14.616 21.02C14.616 21.287 14.799 21.608 15.304 21.504C19.266 20.185 22.129 16.428 22.129 12.017C22.129 6.484 17.652 2 12 2Z"
-        />
+        <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017C2 16.44 4.865 20.189 8.839 21.504C9.339 21.596 9.521 21.287 9.521 21.02C9.521 20.782 9.512 19.975 9.512 19.114C7.026 19.561 6.374 18.557 6.172 17.983C6.06 17.697 5.574 16.809 5.15 16.571C4.8 16.383 4.3 15.92 5.137 15.908C5.927 15.896 6.491 16.635 6.679 16.935C7.584 18.455 9.028 18.028 9.6 17.771C9.691 17.115 9.954 16.67 10.241 16.419C8.034 16.168 5.728 15.315 5.728 11.495C5.728 10.407 6.116 9.511 6.754 8.813C6.654 8.562 6.304 7.535 6.854 6.159C6.854 6.159 7.691 5.89 9.604 7.185C10.404 6.961 11.254 6.849 12.104 6.849C12.954 6.849 13.804 6.961 14.604 7.185C16.517 5.878 17.354 6.159 17.354 6.159C17.904 7.535 17.554 8.562 17.454 8.813C18.092 9.511 18.479 10.395 18.479 11.495C18.479 15.327 16.162 16.168 13.954 16.419C14.316 16.731 14.629 17.333 14.629 18.263C14.629 19.593 14.616 20.663 14.616 21.02C14.616 21.287 14.799 21.608 15.304 21.504C19.266 20.185 22.129 16.428 22.129 12.017C22.129 6.484 17.652 2 12 2Z" />
       </svg>
     );
 
@@ -115,97 +84,16 @@
       looker: { label: "Looker Studio", color: "#3B82F6", icon: "pie-chart" },
       nlp: { label: "NLP", color: "#2DD4BF", icon: "bot" },
       cv: { label: "Computer Vision", color: "#10B981", icon: "leaf" },
-      ml: { label: "Machine Learning", color: "#A78BFA", icon: "brain-circuit" },
+      ml: { label: "Machine Learning", color: "#A78BFA", icon: "brain-circuit" }
     };
 
     const PROJECTS = [
-      {
-        id: "transjakarta",
-        tag: "powerbi",
-        title: "TransJakarta Voice of Customer Dashboard",
-        org: "PPKD Jakarta Selatan",
-        year: "2026",
-        image: null,
-        summary: "An internal Power BI dashboard built to analyze commuter feedback and guide service improvements. Confidential dataset.",
-        tools: ["Power BI"],
-        metric: null,
-        links: []
-      },
-      {
-        id: "shopping-behavior",
-        tag: "powerbi",
-        title: "Customer Shopping Behavior Dashboard",
-        org: "PPKD Jakarta Selatan",
-        year: "2026",
-        image: IMG_POWERBI,
-        summary: "Retail analytics dashboard covering 3,900 customers — purchase value, demographics, seasonal trends.",
-        tools: ["Power BI", "Kaggle"],
-        metric: { value: 3900, decimals: 0, prefix: "", suffix: "", label: "customers profiled" },
-        links: [
-          { label: "Power BI File (.pbix)", href: "https://github.com/hallooayu/portfolioppkd/blob/main/Customer%20Shopping%20Behavior%20AYU.pbix" },
-          { label: "Kaggle Dataset", href: "https://www.kaggle.com/datasets/mohanprasanth21/customer-shopping-behavior-cleaned-dataset" }
-        ]
-      },
-      {
-        id: "global-ads",
-        tag: "looker",
-        title: "Global Ads Performance Report",
-        org: "PPKD Jakarta Selatan",
-        year: "2026",
-        image: IMG_LOOKER,
-        summary: "Cross-platform ad performance report comparing Google, TikTok, and Meta — ROAS broken down by platform and country.",
-        tools: ["Looker Studio", "Kaggle"],
-        metric: { value: 54, decimals: 0, prefix: "$", suffix: "M+", label: "revenue tracked" },
-        links: [
-          { label: "Looker Studio Report", href: "https://datastudio.google.com/reporting/17780a3d-c6f7-4bff-8da3-9d91cc1bf2a3" },
-          { label: "Kaggle Dataset", href: "https://www.kaggle.com/datasets/nudratabbas/global-ads-performance-google-meta-tiktok" }
-        ]
-      },
-      {
-        id: "nlp-shopee",
-        tag: "nlp",
-        title: "Sentiment Analysis of Shopee User Reviews",
-        org: "PPKD Jakarta Selatan",
-        year: "2026",
-        image: IMG_CHATBOT,
-        summary: "Sentiment analysis on app-store reviews, extended into a working customer-support chatbot prototype.",
-        tools: ["Google Colab", "NLP", "SVM"],
-        metric: { value: 81.44, decimals: 2, prefix: "", suffix: "%", label: "SVM Accuracy" },
-        links: [
-          { label: "Colab Repo", href: "https://github.com/hallooayu/nlp_shopee.git" },
-          { label: "Chatbot Repo", href: "https://github.com/hallooayu/shopee_sentiment.git" }
-        ]
-      },
-      {
-        id: "leaf-disease",
-        tag: "cv",
-        title: "Deep Learning Leaf Disease Classification",
-        org: "PPKD Jakarta Selatan",
-        year: "2026",
-        image: IMG_LEAF,
-        summary: "A ResNet50 image classifier detecting five leaf diseases, deployed as an interactive notebook demo.",
-        tools: ["Gradio", "ResNet50", "Roboflow"],
-        metric: { value: 91.38, decimals: 2, prefix: "", suffix: "%", label: "model accuracy" },
-        links: [
-          { label: "Colab (Training)", href: "https://colab.research.google.com/drive/1dR_RWM7T4YQPY9eiKUmpbGPzu6aXBQAQ?usp=drive_link" },
-          { label: "Colab (Gradio)", href: "https://colab.research.google.com/drive/1LWlFkf8g7T3btbWfoRRNYM_Ii3h4_LDJ?usp=drive_link" },
-          { label: "Roboflow Dataset", href: "https://universe.roboflow.com/st-aloysius-college-1bndf/leaf-disease-detection-mpdfi/dataset/3" }
-        ]
-      },
-      {
-        id: "dicoding-ml",
-        tag: "ml",
-        title: "Supervised & Unsupervised Learning",
-        org: "Dicoding Class",
-        year: "2026",
-        image: IMG_ML,
-        summary: "End-to-end machine learning projects covering clustering (unsupervised) and classification (supervised) workflows in Python.",
-        tools: ["Python", "Scikit-Learn", "Pandas"],
-        metric: null,
-        links: [
-          { label: "GitHub Repository", href: "https://github.com/hallooayu/Dicoding-Class" }
-        ]
-      }
+      { id: "transjakarta", tag: "powerbi", title: "TransJakarta Voice of Customer Dashboard", org: "PPKD Jakarta Selatan", year: "2026", image: null, summary: "An internal Power BI dashboard built to analyze commuter feedback and guide service improvements. Confidential dataset.", tools: ["Power BI"], metric: null, links: [] },
+      { id: "shopping-behavior", tag: "powerbi", title: "Customer Shopping Behavior Dashboard", org: "PPKD Jakarta Selatan", year: "2026", image: IMG_POWERBI, summary: "Retail analytics dashboard covering 3,900 customers — purchase value, demographics, seasonal trends.", tools: ["Power BI", "Kaggle"], metric: { value: 3900, decimals: 0, prefix: "", suffix: "" }, links: [{ label: "Power BI File (.pbix)", href: "https://github.com/hallooayu/portfolioppkd/blob/main/Customer%20Shopping%20Behavior%20AYU.pbix" }, { label: "Kaggle Dataset", href: "https://www.kaggle.com/datasets/mohanprasanth21/customer-shopping-behavior-cleaned-dataset" }] },
+      { id: "global-ads", tag: "looker", title: "Global Ads Performance Report", org: "PPKD Jakarta Selatan", year: "2026", image: IMG_LOOKER, summary: "Cross-platform ad performance report comparing Google, TikTok, and Meta — ROAS broken down by platform and country.", tools: ["Looker Studio", "Kaggle"], metric: { value: 54, decimals: 0, prefix: "$", suffix: "M+" }, links: [{ label: "Looker Studio Report", href: "https://datastudio.google.com/reporting/17780a3d-c6f7-4bff-8da3-9d91cc1bf2a3" }, { label: "Kaggle Dataset", href: "https://www.kaggle.com/datasets/nudratabbas/global-ads-performance-google-meta-tiktok" }] },
+      { id: "nlp-shopee", tag: "nlp", title: "Sentiment Analysis of Shopee User Reviews", org: "PPKD Jakarta Selatan", year: "2026", image: IMG_CHATBOT, summary: "Sentiment analysis on app-store reviews, extended into a working customer-support chatbot prototype.", tools: ["Google Colab", "NLP", "SVM"], metric: { value: 81.44, decimals: 2, prefix: "", suffix: "%" }, links: [{ label: "Colab Repo", href: "https://github.com/hallooayu/nlp_shopee.git" }, { label: "Chatbot Repo", href: "https://github.com/hallooayu/shopee_sentiment.git" }] },
+      { id: "leaf-disease", tag: "cv", title: "Deep Learning Leaf Disease Classification", org: "PPKD Jakarta Selatan", year: "2026", image: IMG_LEAF, summary: "A ResNet50 image classifier detecting five leaf diseases, deployed as an interactive notebook demo.", tools: ["Gradio", "ResNet50", "Roboflow"], metric: { value: 91.38, decimals: 2, prefix: "", suffix: "%" }, links: [{ label: "Colab (Training)", href: "https://colab.research.google.com/drive/1dR_RWM7T4YQPY9eiKUmpbGPzu6aXBQAQ?usp=drive_link" }, { label: "Colab (Gradio)", href: "https://colab.research.google.com/drive/1LWlFkf8g7T3btbWfoRRNYM_Ii3h4_LDJ?usp=drive_link" }, { label: "Roboflow Dataset", href: "https://universe.roboflow.com/st-aloysius-college-1bndf/leaf-disease-detection-mpdfi/dataset/3" }] },
+      { id: "dicoding-ml", tag: "ml", title: "Supervised & Unsupervised Learning", org: "Dicoding Class", year: "2026", image: IMG_ML, summary: "End-to-end machine learning projects covering clustering (unsupervised) and classification (supervised) workflows in Python.", tools: ["Python", "Scikit-Learn", "Pandas"], metric: null, links: [{ label: "GitHub Repository", href: "https://github.com/hallooayu/Dicoding-Class" }] }
     ];
 
     const FILTERS = [
@@ -218,104 +106,17 @@
     ];
 
     const SKILL_GROUPS = [
-      {
-        name: "Data & Analytics",
-        items: [
-          { name: "Power BI", icon: "bar-chart-3", color: "#F59E0B" },
-          { name: "Looker Studio", icon: "pie-chart", color: "#3B82F6" },
-          { name: "Python", icon: "terminal", color: "#FACC15" },
-          { name: "SQL", icon: "database", color: "#2DD4BF" },
-          { name: "DAX", icon: "sigma", color: "#F472B6" },
-          { name: "Microsoft Excel", icon: "table", color: "#22C55E" }
-        ]
-      },
-      {
-        name: "AI, ML & Deep Learning",
-        items: [
-          { name: "TensorFlow", icon: "cpu", color: "#FB923C" },
-          { name: "Scikit-Learn", icon: "brain-circuit", color: "#A78BFA" },
-          { name: "ResNet50", icon: "scan-eye", color: "#10B981" },
-          { name: "Gradio", icon: "sliders-horizontal", color: "#38BDF8" },
-          { name: "Pandas", icon: "layers", color: "#60A5FA" },
-          { name: "NumPy", icon: "grid", color: "#818CF8" }
-        ]
-      },
-      {
-        name: "Marketing & Productivity",
-        items: [
-          { name: "Google Workspace", icon: "cloud", color: "#38BDF8" },
-          { name: "Meta Business Suite", icon: "megaphone", color: "#818CF8" },
-          { name: "Canva", icon: "palette", color: "#A78BFA" },
-          { name: "Microsoft PowerPoint", icon: "presentation", color: "#FB923C" }
-        ]
-      }
+      { name: "Data & Analytics", items: [{ name: "Power BI", icon: "bar-chart-3", color: "#F59E0B" }, { name: "Looker Studio", icon: "pie-chart", color: "#3B82F6" }, { name: "Python", icon: "terminal", color: "#FACC15" }, { name: "SQL", icon: "database", color: "#2DD4BF" }, { name: "DAX", icon: "sigma", color: "#F472B6" }, { name: "Microsoft Excel", icon: "table", color: "#22C55E" }] },
+      { name: "AI, ML & Deep Learning", items: [{ name: "TensorFlow", icon: "cpu", color: "#FB923C" }, { name: "Scikit-Learn", icon: "brain-circuit", color: "#A78BFA" }, { name: "ResNet50", icon: "scan-eye", color: "#10B981" }, { name: "Gradio", icon: "sliders-horizontal", color: "#38BDF8" }, { name: "Pandas", icon: "layers", color: "#60A5FA" }, { name: "NumPy", icon: "grid", color: "#818CF8" }] },
+      { name: "Marketing & Productivity", items: [{ name: "Google Workspace", icon: "cloud", color: "#38BDF8" }, { name: "Meta Business Suite", icon: "megaphone", color: "#818CF8" }, { name: "Canva", icon: "palette", color: "#A78BFA" }, { name: "Microsoft PowerPoint", icon: "presentation", color: "#FB923C" }] }
     ];
 
     const CERTIFICATIONS = [
-      {
-        id: "dicoding",
-        title: "Dicoding",
-        image: "assets/dicoding.png",
-        accent: "#67E8F9",
-        items: [
-          { name: "Cloud dan Gen AI di AWS", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
-          { name: "Spec Driven Development Kiro", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
-          { name: "Pemrograman Python", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
-          { name: "Machine Learning", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }
-        ]
-      },
-      {
-        id: "digitalent",
-        title: "Digitalent",
-        image: "assets/digitalent.png",
-        accent: "#7DD3FC",
-        items: [
-          { name: "Data Analyst", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
-          { name: "Data Engineering", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
-          { name: "Data Scientist", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
-          { name: "Deep Learning", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
-          { name: "LLM", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" }
-        ]
-      },
-      {
-        id: "revou",
-        title: "RevoU",
-        image: "assets/revou.png",
-        accent: "#FCD34D",
-        items: [
-          { name: "Intro Data Analytics", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" },
-          { name: "Intro Software Engineering", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" }
-        ]
-      },
-      {
-        id: "ibm",
-        title: "IBM SkillsBuild",
-        image: "assets/ibmskillsbuild.png",
-        accent: "#A5B4FC",
-        items: [
-          { name: "Data Analytics", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
-          { name: "Data Visualization", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
-          { name: "AI", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
-          { name: "Machine Learning", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
-          { name: "Deep Learning", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
-          { name: "Computer Vision", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
-          { name: "NLP", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }
-        ]
-      },
-      {
-        id: "dqlab",
-        title: "DQLab",
-        image: "assets/dqlab.png",
-        accent: "#6EE7B7",
-        items: [
-          { name: "Excel", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
-          { name: "R", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
-          { name: "Python", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
-          { name: "Data Analyst", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
-          { name: "Data Science", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
-          { name: "Machine Learning & AI", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }
-        ]
-      }
+      { id: "dicoding", title: "Dicoding", image: "assets/dicoding.png", accent: "#67E8F9", items: [{ name: "Cloud dan Gen AI di AWS", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }, { name: "Spec Driven Development Kiro", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }, { name: "Pemrograman Python", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }, { name: "Machine Learning", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" }] },
+      { id: "digitalent", title: "Digitalent", image: "assets/digitalent.png", accent: "#7DD3FC", items: [{ name: "Data Analyst", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" }, { name: "Data Engineering", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" }, { name: "Data Scientist", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" }, { name: "Deep Learning", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" }, { name: "LLM", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" }] },
+      { id: "revou", title: "RevoU", image: "assets/revou.png", accent: "#FCD34D", items: [{ name: "Intro Data Analytics", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" }, { name: "Intro Software Engineering", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" }] },
+      { id: "ibm", title: "IBM SkillsBuild", image: "assets/ibmskillsbuild.png", accent: "#A5B4FC", items: [{ name: "Data Analytics", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }, { name: "Data Visualization", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }, { name: "AI", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }, { name: "Machine Learning", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }, { name: "Deep Learning", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }, { name: "Computer Vision", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }, { name: "NLP", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" }] },
+      { id: "dqlab", title: "DQLab", image: "assets/dqlab.png", accent: "#6EE7B7", items: [{ name: "Excel", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }, { name: "R", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }, { name: "Python", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }, { name: "Data Analyst", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }, { name: "Data Science", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }, { name: "Machine Learning & AI", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" }] }
     ];
 
     const EXPERIENCES = [
@@ -351,27 +152,17 @@
     function TypewriterTitle({ text, speed = 85, startDelay = 250 }) {
       const [displayed, setDisplayed] = useState("");
       const [done, setDone] = useState(false);
-
       useEffect(() => {
-        let i = 0;
-        let timer;
+        let i = 0, timer;
         const startTimer = setTimeout(() => {
           timer = setInterval(() => {
             i += 1;
             setDisplayed(text.slice(0, i));
-            if (i >= text.length) {
-              clearInterval(timer);
-              setDone(true);
-            }
+            if (i >= text.length) { clearInterval(timer); setDone(true); }
           }, speed);
         }, startDelay);
-
-        return () => {
-          clearTimeout(startTimer);
-          if (timer) clearInterval(timer);
-        };
+        return () => { clearTimeout(startTimer); if (timer) clearInterval(timer); };
       }, [text, speed, startDelay]);
-
       return (
         <h1 className="hero-title">
           <span>{displayed}</span>
@@ -381,26 +172,32 @@
     }
 
     /* =========================================================================
-       FOLDER-STYLE CERTIFICATE CARD (CLEAN PHOTO, UNIFIED FOLDER FOOT, NO DRIVE BTN)
+       CLEAN CERTIFICATE CARD (NO TAB/PONI, NO OVERLAP, LIGHTBOX ON CLICK)
     ========================================================================= */
-    function CertificateFolderCard({ cert, isOpen, onToggle }) {
+    function CertificateFolderCard({ cert, isOpen, onToggle, onPreview }) {
       const [imgFailed, setImgFailed] = useState(false);
+      const handlePreview = () => {
+        if (!imgFailed && onPreview) onPreview({ image: cert.image, title: `${cert.title} Certificate` });
+      };
 
       return (
-        <div
-          className={`cert-folder-item ${isOpen ? "is-open" : ""}`}
-          style={{ "--cert-accent": cert.accent }}
-        >
+        <div className={`cert-folder-item ${isOpen ? "is-open" : ""}`} style={{ "--cert-accent": cert.accent }}>
           <div className="cert-folder-stage">
-            <div className="cert-photo-frame">
+            <div
+              className={`cert-photo-frame ${!imgFailed ? "is-clickable" : ""}`}
+              onClick={handlePreview}
+              role={!imgFailed ? "button" : undefined}
+              tabIndex={!imgFailed ? 0 : undefined}
+              aria-label={!imgFailed ? `Zoom ${cert.title} certificate` : undefined}
+              onKeyDown={(e) => {
+                if (!imgFailed && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handlePreview(); }
+              }}
+            >
               {!imgFailed ? (
-                <img
-                  src={cert.image}
-                  alt={`${cert.title} certificate`}
-                  className="cert-photo-img"
-                  loading="lazy"
-                  onError={() => setImgFailed(true)}
-                />
+                <>
+                  <img src={cert.image} alt={`${cert.title} certificate`} className="cert-photo-img" loading="lazy" onError={() => setImgFailed(true)} />
+                  <span className="cert-zoom-badge" aria-hidden="true"><Icon name="zoom-in" size={14} color="#fff" /></span>
+                </>
               ) : (
                 <div className="cert-photo-fallback">
                   <Icon name="award" size={26} color={cert.accent} />
@@ -409,24 +206,14 @@
               )}
             </div>
 
-            <div className="cert-folder-shell">
-              <div className="cert-folder-flap" />
-              <div className="cert-folder-foot">
-                <button
-                  type="button"
-                  onClick={onToggle}
-                  className="cert-foot-btn"
-                  aria-expanded={isOpen}
-                >
-                  <span className="cert-foot-label">{cert.title}</span>
-                  <span className="cert-foot-controls">
-                    <span className="cert-dots" aria-hidden="true">
-                      <i /><i /><i />
-                    </span>
-                    <Icon name={isOpen ? "chevron-up" : "chevron-down"} size={14} color="#fff" />
-                  </span>
-                </button>
-              </div>
+            <div className="cert-folder-foot">
+              <button type="button" onClick={onToggle} className="cert-foot-btn" aria-expanded={isOpen}>
+                <span className="cert-foot-label">{cert.title}</span>
+                <span className="cert-foot-controls">
+                  <span className="cert-dots" aria-hidden="true"><i /><i /><i /></span>
+                  <Icon name={isOpen ? "chevron-up" : "chevron-down"} size={14} color="#fff" />
+                </span>
+              </button>
             </div>
           </div>
 
@@ -436,12 +223,7 @@
                 {cert.items.map((item, idx) => (
                   <li key={idx}>
                     <span className="cert-dot" />
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cert-bullet-link"
-                    >
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="cert-bullet-link">
                       <span>{item.name}</span>
                       <ExternalLinkIcon size={12} color={cert.accent} />
                     </a>
@@ -455,48 +237,27 @@
     }
 
     /* =========================================================================
-       ELASTIC BLACK FABRIC LANYARD ID CARD (1D SPRING + FLIP)
+       ELASTIC BLACK FABRIC LANYARD ID CARD
     ========================================================================= */
     function ElasticFabricLanyardCard({ photoSrc }) {
       const anchorRef = useRef(null);
-      const stateRef = useRef({
-        angle: 0,
-        velAngle: 0,
-        stretch: 0,
-        velStretch: 0,
-        dragging: false,
-        pointerId: null,
-        startX: 0,
-        startY: 0,
-        downTime: 0,
-        moved: 0
-      });
+      const stateRef = useRef({ angle: 0, velAngle: 0, stretch: 0, velStretch: 0, dragging: false, pointerId: null, startX: 0, startY: 0, downTime: 0, moved: 0 });
       const [pose, setPose] = useState({ angle: 0, stretch: 0, dragging: false });
       const [flipped, setFlipped] = useState(false);
       const [imgError, setImgError] = useState(false);
 
       useEffect(() => {
-        let raf;
-        let last = performance.now();
+        let raf, last = performance.now();
         const step = (now) => {
           const dt = Math.min((now - last) / 1000, 0.032);
           last = now;
           const s = stateRef.current;
-
           if (!s.dragging) {
-            const kAngle = 145;
-            const dAngle = 10.5;
-            const accAngle = -kAngle * s.angle - dAngle * s.velAngle;
-            s.velAngle += accAngle * dt;
+            s.velAngle += (-145 * s.angle - 10.5 * s.velAngle) * dt;
             s.angle += s.velAngle * dt;
-
-            const kStretch = 220;
-            const dStretch = 16;
-            const accStretch = -kStretch * s.stretch - dStretch * s.velStretch;
-            s.velStretch += accStretch * dt;
+            s.velStretch += (-220 * s.stretch - 16 * s.velStretch) * dt;
             s.stretch += s.velStretch * dt;
           }
-
           setPose({ angle: s.angle, stretch: s.stretch, dragging: s.dragging });
           raf = requestAnimationFrame(step);
         };
@@ -506,12 +267,7 @@
 
       const onPointerDown = (e) => {
         const s = stateRef.current;
-        s.dragging = true;
-        s.pointerId = e.pointerId;
-        s.startX = e.clientX;
-        s.startY = e.clientY;
-        s.downTime = performance.now();
-        s.moved = 0;
+        s.dragging = true; s.pointerId = e.pointerId; s.startX = e.clientX; s.startY = e.clientY; s.downTime = performance.now(); s.moved = 0;
         e.currentTarget.setPointerCapture?.(e.pointerId);
       };
 
@@ -519,33 +275,23 @@
         const s = stateRef.current;
         if (!s.dragging || s.pointerId !== e.pointerId || !anchorRef.current) return;
         const rect = anchorRef.current.getBoundingClientRect();
-        const originX = rect.left + rect.width / 2;
-        const dx = e.clientX - originX;
+        const dx = e.clientX - (rect.left + rect.width / 2);
         const dy = e.clientY - s.startY;
-
         s.moved = Math.max(s.moved, Math.hypot(e.clientX - s.startX, dy));
-
         const targetAngle = Math.max(-0.34, Math.min(0.34, dx / 440));
         const targetStretch = Math.max(-18, Math.min(64, dy * 0.42));
-
-        s.velAngle = (targetAngle - s.angle) * 18;
-        s.angle = targetAngle;
-        s.velStretch = (targetStretch - s.stretch) * 18;
-        s.stretch = targetStretch;
+        s.velAngle = (targetAngle - s.angle) * 18; s.angle = targetAngle;
+        s.velStretch = (targetStretch - s.stretch) * 18; s.stretch = targetStretch;
       };
 
       const onPointerUp = (e) => {
         const s = stateRef.current;
         if (!s.dragging || s.pointerId !== e.pointerId) return;
-        s.dragging = false;
-        s.pointerId = null;
+        s.dragging = false; s.pointerId = null;
         e.currentTarget.releasePointerCapture?.(e.pointerId);
-
-        const elapsed = performance.now() - s.downTime;
-        if (s.moved < 9 && elapsed < 340) {
+        if (s.moved < 9 && performance.now() - s.downTime < 340) {
           setFlipped((f) => !f);
-          s.velStretch = 260;
-          s.velAngle = (Math.random() > 0.5 ? 1 : -1) * 1.3;
+          s.velStretch = 260; s.velAngle = (Math.random() > 0.5 ? 1 : -1) * 1.3;
         } else {
           s.velStretch = -120;
         }
@@ -554,41 +300,17 @@
       const deg = (pose.angle * 180) / Math.PI;
       const strapHeight = Math.max(200, 245 + pose.stretch);
       const namePatternSvg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="190" viewBox="0 0 36 190">
-          <rect width="36" height="190" fill="#090b0f"/>
-          <line x1="2" y1="0" x2="2" y2="190" stroke="#272d38" stroke-width="1.2"/>
-          <line x1="34" y1="0" x2="34" y2="190" stroke="#272d38" stroke-width="1.2"/>
-          <g transform="translate(22, 178) rotate(-90)">
-            <text x="0" y="0" fill="#f3f4f6" font-family="Space Grotesk, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.4">AYU NADIA IRAWAN</text>
-          </g>
-        </svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="190" viewBox="0 0 36 190"><rect width="36" height="190" fill="#090b0f"/><line x1="2" y1="0" x2="2" y2="190" stroke="#272d38" stroke-width="1.2"/><line x1="34" y1="0" x2="34" y2="190" stroke="#272d38" stroke-width="1.2"/><g transform="translate(22, 178) rotate(-90)"><text x="0" y="0" fill="#f3f4f6" font-family="Space Grotesk, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.4">AYU NADIA IRAWAN</text></g></svg>`
       );
 
       return (
         <div ref={anchorRef} className="lanyard-anchor">
-          <div
-            className={`lanyard-elastic ${pose.dragging ? "is-dragging" : ""}`}
-            style={{
-              transform: `translate3d(0, ${pose.stretch * 0.45}px, 0) rotate(${deg}deg)`
-            }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-          >
+          <div className={`lanyard-elastic ${pose.dragging ? "is-dragging" : ""}`} style={{ transform: `translate3d(0, ${pose.stretch * 0.45}px, 0) rotate(${deg}deg)` }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
             <div className="lanyard-strap-wrap">
-              <div
-                className="fabric-lanyard-strap"
-                style={{
-                  height: `${strapHeight}px`,
-                  backgroundImage: `url("data:image/svg+xml,${namePatternSvg}")`
-                }}
-              />
+              <div className="fabric-lanyard-strap" style={{ height: `${strapHeight}px`, backgroundImage: `url("data:image/svg+xml,${namePatternSvg}")` }} />
               <div className="lanyard-stitch-seam" />
               <div className="lanyard-clip-ring" />
-              <div className="lanyard-clip-body">
-                <div className="lanyard-clip-pin" />
-              </div>
+              <div className="lanyard-clip-body"><div className="lanyard-clip-pin" /></div>
             </div>
 
             <div className="id-card-tilt">
@@ -615,26 +337,12 @@
                     <p className="id-back-role">Data Analyst & AI/ML Enthusiast</p>
                     <div className="id-back-divider" />
                     <div className="id-back-details">
-                      <div className="id-back-row">
-                        <Icon name="graduation-cap" size={14} color="#38bdf8" />
-                        <span>D4 International Marketing Management — Politeknik Tempo</span>
-                      </div>
-                      <div className="id-back-row">
-                        <Icon name="award" size={14} color="#38bdf8" />
-                        <span>BNSP Certified: Data Analyst & Digital Marketing</span>
-                      </div>
-                      <div className="id-back-row">
-                        <Icon name="map-pin" size={14} color="#38bdf8" />
-                        <span>South Tangerang, Indonesia</span>
-                      </div>
-                      <div className="id-back-row">
-                        <Icon name="mail" size={14} color="#38bdf8" />
-                        <span>halloo.ayu@gmail.com</span>
-                      </div>
+                      <div className="id-back-row"><Icon name="graduation-cap" size={14} color="#38bdf8" /><span>D4 International Marketing Management — Politeknik Tempo</span></div>
+                      <div className="id-back-row"><Icon name="award" size={14} color="#38bdf8" /><span>BNSP Certified: Data Analyst & Digital Marketing</span></div>
+                      <div className="id-back-row"><Icon name="map-pin" size={14} color="#38bdf8" /><span>South Tangerang, Indonesia</span></div>
+                      <div className="id-back-row"><Icon name="mail" size={14} color="#38bdf8" /><span>halloo.ayu@gmail.com</span></div>
                     </div>
-                    <div className="id-back-hint">
-                      <Icon name="rotate-cw" size={12} color="rgba(255,255,255,0.55)" />
-                    </div>
+                    <div className="id-back-hint"><Icon name="rotate-cw" size={12} color="rgba(255,255,255,0.55)" /></div>
                   </div>
                 </div>
               </div>
@@ -645,7 +353,7 @@
     }
 
     /* =========================================================================
-       CONTACT LOGOS (LIQUID GLASS, VERTICAL ON MOBILE, FLIP TO REVEAL LINK)
+       CONTACT LOGOS
     ========================================================================= */
     function ContactLogos() {
       const [activeId, setActiveId] = useState(null);
@@ -656,39 +364,14 @@
             const isActive = activeId === item.id;
             return (
               <div key={item.id} className={`contact-flip-card ${isActive ? "is-flipped" : ""}`}>
-                <div
-                  className="contact-flip-inner"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${item.label} - click to reveal link`}
-                  onClick={() => setActiveId(isActive ? null : item.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActiveId(isActive ? null : item.id);
-                    }
-                  }}
-                >
-                  <div className="contact-face contact-front liquid-glass-box">
-                    <Logo size={30} color={item.color} />
-                  </div>
+                <div className="contact-flip-inner" role="button" tabIndex={0} aria-label={`${item.label} - click to reveal link`} onClick={() => setActiveId(isActive ? null : item.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveId(isActive ? null : item.id); } }}>
+                  <div className="contact-face contact-front liquid-glass-box"><Logo size={30} color={item.color} /></div>
                   <div className="contact-face contact-back liquid-glass-box" onClick={(e) => e.stopPropagation()}>
-                    <a
-                      href={item.href}
-                      target={item.id === "gmail" ? undefined : "_blank"}
-                      rel={item.id === "gmail" ? undefined : "noopener noreferrer"}
-                      className="contact-landing-link"
-                      style={{ color: item.color }}
-                    >
+                    <a href={item.href} target={item.id === "gmail" ? undefined : "_blank"} rel={item.id === "gmail" ? undefined : "noopener noreferrer"} className="contact-landing-link" style={{ color: item.color }}>
                       <span className="contact-landing-label">{item.label}</span>
-                      <span className="contact-landing-url">
-                        <span>{item.display}</span>
-                        <ExternalLinkIcon size={12} color={item.color} />
-                      </span>
+                      <span className="contact-landing-url"><span>{item.display}</span><ExternalLinkIcon size={12} color={item.color} /></span>
                     </a>
-                    <button type="button" className="contact-close-flip" aria-label="Close" onClick={() => setActiveId(null)}>
-                      ×
-                    </button>
+                    <button type="button" className="contact-close-flip" aria-label="Close" onClick={() => setActiveId(null)}>×</button>
                   </div>
                 </div>
               </div>
@@ -707,46 +390,25 @@
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
-        let animId;
-        let width = (canvas.width = window.innerWidth);
-        let height = (canvas.height = window.innerHeight);
-
-        const onResize = () => {
-          width = canvas.width = window.innerWidth;
-          height = canvas.height = window.innerHeight;
-        };
+        let animId, width = (canvas.width = window.innerWidth), height = (canvas.height = window.innerHeight);
+        const onResize = () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; };
         window.addEventListener("resize", onResize);
-
         const count = Math.floor((width * height) / 5000);
-        const stars = Array.from({ length: count }, () => ({
-          angle: Math.random() * Math.PI * 2,
-          distance: Math.random() * Math.max(width, height) * 0.5,
-          speed: Math.random() * 0.0007 + 0.0002,
-          r: Math.random() * 1.6 + 0.4,
-          alpha: Math.random() * 0.7 + 0.2
-        }));
-
+        const stars = Array.from({ length: count }, () => ({ angle: Math.random() * Math.PI * 2, distance: Math.random() * Math.max(width, height) * 0.5, speed: Math.random() * 0.0007 + 0.0002, r: Math.random() * 1.6 + 0.4, alpha: Math.random() * 0.7 + 0.2 }));
         const render = () => {
           ctx.clearRect(0, 0, width, height);
-          const cx = width / 2;
-          const cy = height / 2;
+          const cx = width / 2, cy = height / 2;
           stars.forEach((s) => {
             s.angle += s.speed;
-            const x = cx + Math.cos(s.angle) * s.distance;
-            const y = cy + Math.sin(s.angle) * (s.distance * 0.6);
             ctx.beginPath();
-            ctx.arc(x, y, s.r, 0, Math.PI * 2);
+            ctx.arc(cx + Math.cos(s.angle) * s.distance, cy + Math.sin(s.angle) * (s.distance * 0.6), s.r, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
             ctx.fill();
           });
           animId = requestAnimationFrame(render);
         };
         render();
-
-        return () => {
-          window.removeEventListener("resize", onResize);
-          cancelAnimationFrame(animId);
-        };
+        return () => { window.removeEventListener("resize", onResize); cancelAnimationFrame(animId); };
       }, []);
       return <canvas ref={canvasRef} style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 1 }} />;
     }
@@ -762,22 +424,20 @@
       const [activeSection, setActiveSection] = useState("top");
       const expRef = useRef(null);
 
-      const filteredProjects = useMemo(
-        () => (filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.tag === filter)),
-        [filter]
-      );
+      useEffect(() => {
+        if (!lightbox) return;
+        const onKeyDown = (e) => { if (e.key === "Escape") setLightbox(null); };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+      }, [lightbox]);
 
-      const scrollTo = (id) => {
-        setActiveSection(id);
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
-
+      const filteredProjects = useMemo(() => (filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.tag === filter)), [filter]);
+      const scrollTo = (id) => { setActiveSection(id); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
       const scrollExp = (dir) => {
         const el = expRef.current;
         if (!el) return;
         const card = el.querySelector(".exp-card");
-        const step = card ? card.offsetWidth + 24 : 340;
-        el.scrollBy({ left: dir * step, behavior: "smooth" });
+        el.scrollBy({ left: dir * (card ? card.offsetWidth + 24 : 340), behavior: "smooth" });
       };
 
       return (
@@ -788,13 +448,7 @@
           <nav className="dynamic-island">
             <div className="island-links">
               {NAV_LINKS.map((n) => (
-                <button
-                  key={n.id}
-                  onClick={() => scrollTo(n.id)}
-                  className={`island-link ${activeSection === n.id ? "active" : ""}`}
-                >
-                  {n.label}
-                </button>
+                <button key={n.id} onClick={() => scrollTo(n.id)} className={`island-link ${activeSection === n.id ? "active" : ""}`}>{n.label}</button>
               ))}
             </div>
           </nav>
@@ -810,15 +464,10 @@
                   <a className="btn-primary" href="#projects" onClick={(e) => { e.preventDefault(); scrollTo("projects"); }}>
                     Explore Projects <Icon name="arrow-up-right" size={18} color="#fff" />
                   </a>
-                  <a className="btn-ghost" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo("contact"); }}>
-                    Contact
-                  </a>
+                  <a className="btn-ghost" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo("contact"); }}>Contact</a>
                 </div>
               </div>
-
-              <div className="hero-card-col">
-                <ElasticFabricLanyardCard photoSrc={IMG_PROFILE} />
-              </div>
+              <div className="hero-card-col"><ElasticFabricLanyardCard photoSrc={IMG_PROFILE} /></div>
             </div>
           </section>
 
@@ -826,18 +475,14 @@
             <div className="marquee-wrap liquid-glass-clear marquee-cross-a">
               <div className="marquee-track marquee-ltr">
                 {[...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP].map((item, idx) => (
-                  <span className="marquee-item" key={`cross-a-${idx}`}>
-                    {item}<span className="marquee-dot liquid-glass-sub" />
-                  </span>
+                  <span className="marquee-item" key={`cross-a-${idx}`}>{item}<span className="marquee-dot liquid-glass-sub" /></span>
                 ))}
               </div>
             </div>
             <div className="marquee-wrap liquid-glass-clear marquee-cross-b">
               <div className="marquee-track marquee-rtl">
                 {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map((item, idx) => (
-                  <span className="marquee-item" key={`cross-b-${idx}`}>
-                    {item}<span className="marquee-dot liquid-glass-sub" />
-                  </span>
+                  <span className="marquee-item" key={`cross-b-${idx}`}>{item}<span className="marquee-dot liquid-glass-sub" /></span>
                 ))}
               </div>
             </div>
@@ -848,13 +493,7 @@
               <h2 className="section-title">Selected Work</h2>
               <div className="filter-container liquid-glass-clear">
                 {FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => setFilter(f.id)}
-                    className={`filter-segment ${filter === f.id ? "active" : ""}`}
-                  >
-                    {f.label}
-                  </button>
+                  <button key={f.id} onClick={() => setFilter(f.id)} className={`filter-segment ${filter === f.id ? "active" : ""}`}>{f.label}</button>
                 ))}
               </div>
               <div className="project-grid">
@@ -862,21 +501,14 @@
                   const cat = CATEGORY[p.tag];
                   return (
                     <div key={p.id} className="project-card liquid-glass-clear">
-                      <div className="frame-inner" onClick={() => p.image && setLightbox(p)} style={{ cursor: p.image ? "pointer" : "default" }}>
-                        {p.image ? (
-                          <img src={p.image} alt={p.title} loading="lazy" />
-                        ) : (
-                          <div className="locked-panel">
-                            <Icon name="lock" size={26} color="#fff" />
-                            <span>Confidential dashboard</span>
-                          </div>
+                      <div className="frame-inner" onClick={() => p.image && setLightbox(p)} style={{ cursor: p.image ? "zoom-in" : "default" }}>
+                        {p.image ? <img src={p.image} alt={p.title} loading="lazy" /> : (
+                          <div className="locked-panel"><Icon name="lock" size={26} color="#fff" /><span>Confidential dashboard</span></div>
                         )}
                       </div>
                       <div className="project-card-content">
                         <div className="project-meta-top">
-                          <span className="cat-tag liquid-glass-sub" style={{ color: cat.color }}>
-                            <Icon name={cat.icon} size={14} color={cat.color} /> {cat.label}
-                          </span>
+                          <span className="cat-tag liquid-glass-sub" style={{ color: cat.color }}><Icon name={cat.icon} size={14} color={cat.color} /> {cat.label}</span>
                           {p.metric && (
                             <span className="card-metric liquid-glass-sub">
                               {p.metric.prefix}{p.metric.value.toLocaleString("en-US", { minimumFractionDigits: p.metric.decimals, maximumFractionDigits: p.metric.decimals })}{p.metric.suffix}
@@ -886,15 +518,12 @@
                         <h3>{p.title}</h3>
                         <p className="project-org">{p.org}, {p.year}</p>
                         <p className="project-summary">{p.summary}</p>
-                        <div className="tool-row">
-                          {p.tools.map((t) => <span key={t} className="tool-chip liquid-glass-sub">{t}</span>)}
-                        </div>
+                        <div className="tool-row">{p.tools.map((t) => <span key={t} className="tool-chip liquid-glass-sub">{t}</span>)}</div>
                         {p.links.length > 0 && (
                           <div className="project-links-row">
                             {p.links.map((lnk, li) => (
                               <a key={li} href={lnk.href} target="_blank" rel="noopener noreferrer" className="project-ext-link">
-                                <span>{lnk.label}</span>
-                                <ExternalLinkIcon size={12} color="#fff" />
+                                <span>{lnk.label}</span><ExternalLinkIcon size={12} color="#fff" />
                               </a>
                             ))}
                           </div>
@@ -916,9 +545,7 @@
                   <div className="skill-grid">
                     {g.items.map((s) => (
                       <div key={s.name} className="skill-chip liquid-glass-clear" style={{ "--c": s.color }}>
-                        <div className="skill-icon">
-                          <Icon name={s.icon} size={24} color={s.color} />
-                        </div>
+                        <div className="skill-icon"><Icon name={s.icon} size={24} color={s.color} /></div>
                         <span>{s.name}</span>
                       </div>
                     ))}
@@ -938,6 +565,7 @@
                     cert={c}
                     isOpen={openCert === c.id}
                     onToggle={() => setOpenCert(openCert === c.id ? null : c.id)}
+                    onPreview={(data) => setLightbox(data)}
                   />
                 ))}
               </div>
@@ -948,12 +576,8 @@
             <div className="container">
               <h2 className="section-title">My Experiences</h2>
               <div className="exp-controls">
-                <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(-1)} aria-label="Previous">
-                  <Icon name="chevron-left" size={18} color="#fff" />
-                </button>
-                <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(1)} aria-label="Next">
-                  <Icon name="chevron-right" size={18} color="#fff" />
-                </button>
+                <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(-1)} aria-label="Previous"><Icon name="chevron-left" size={18} color="#fff" /></button>
+                <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(1)} aria-label="Next"><Icon name="chevron-right" size={18} color="#fff" /></button>
               </div>
               <div className="exp-track" ref={expRef}>
                 {EXPERIENCES.map((e, i) => {
@@ -965,14 +589,9 @@
                       <h3>{e.role}</h3>
                       <p className="exp-org">{e.org}</p>
                       <button type="button" className="exp-toggle" onClick={() => setOpenExp(open ? null : i)}>
-                        {open ? "Hide details" : "View details"}
-                        <Icon name="chevron-down" size={15} color="#fff" />
+                        {open ? "Hide details" : "View details"}<Icon name="chevron-down" size={15} color="#fff" />
                       </button>
-                      {open && (
-                        <ul className="exp-bullets">
-                          {e.bullets.map((b, bi) => <li key={bi}>{b}</li>)}
-                        </ul>
-                      )}
+                      {open && <ul className="exp-bullets">{e.bullets.map((b, bi) => <li key={bi}>{b}</li>)}</ul>}
                     </div>
                   );
                 })}
@@ -994,12 +613,12 @@
           </section>
 
           {lightbox && (
-            <div className="lightbox" onClick={() => setLightbox(null)}>
+            <div className="lightbox" onClick={() => setLightbox(null)} role="dialog" aria-modal="true" aria-label={lightbox.title}>
               <div className="lightbox-inner liquid-glass-clear" onClick={(e) => e.stopPropagation()}>
                 <img src={lightbox.image} alt={lightbox.title} />
                 <div className="lightbox-caption">
                   <p>{lightbox.title}</p>
-                  <button type="button" onClick={() => setLightbox(null)}>×</button>
+                  <button type="button" onClick={() => setLightbox(null)} aria-label="Close lightbox">×</button>
                 </div>
               </div>
             </div>
@@ -1019,28 +638,19 @@
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9000;
             background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
             backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%);
-            border: 1px solid rgba(255,255,255,0.28);
-            border-radius: 999px; padding: 6px 10px;
+            border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 6px 10px;
           }
           .island-links { display: flex; gap: 4px; }
-          .island-link {
-            background: transparent; border: none; color: rgba(255,255,255,0.78);
-            font-weight: 600; font-size: 13.5px; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-          }
+          .island-link { background: transparent; border: none; color: rgba(255,255,255,0.78); font-weight: 600; font-size: 13.5px; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
           .island-link.active, .island-link:hover { color: #fff; background: rgba(255,255,255,0.14); }
 
           .liquid-glass-clear {
             background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
             backdrop-filter: blur(18px) saturate(195%); -webkit-backdrop-filter: blur(18px) saturate(195%);
-            border-top: 1.5px solid rgba(255,255,255,0.58);
-            border-left: 1.5px solid rgba(255,255,255,0.36);
-            border-right: 1px solid rgba(255,255,255,0.14);
-            border-bottom: 1.5px solid rgba(255,255,255,0.1);
+            border-top: 1.5px solid rgba(255,255,255,0.58); border-left: 1.5px solid rgba(255,255,255,0.36);
+            border-right: 1px solid rgba(255,255,255,0.14); border-bottom: 1.5px solid rgba(255,255,255,0.1);
             border-radius: 32px;
-            box-shadow:
-              0 24px 48px rgba(0,0,0,0.55),
-              inset 0 2px 5px rgba(255,255,255,0.35),
-              inset 0 -2px 6px rgba(0,0,0,0.18);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.55), inset 0 2px 5px rgba(255,255,255,0.35), inset 0 -2px 6px rgba(0,0,0,0.18);
           }
           .liquid-glass-sub {
             background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
@@ -1050,10 +660,8 @@
           .liquid-glass-box {
             background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 55%, rgba(56,189,248,0.08));
             backdrop-filter: blur(20px) saturate(210%); -webkit-backdrop-filter: blur(20px) saturate(210%);
-            border-top: 1.5px solid rgba(255,255,255,0.62);
-            border-left: 1.5px solid rgba(255,255,255,0.4);
-            border-right: 1px solid rgba(255,255,255,0.18);
-            border-bottom: 1px solid rgba(255,255,255,0.12);
+            border-top: 1.5px solid rgba(255,255,255,0.62); border-left: 1.5px solid rgba(255,255,255,0.4);
+            border-right: 1px solid rgba(255,255,255,0.18); border-bottom: 1px solid rgba(255,255,255,0.12);
             border-radius: 22px;
             box-shadow: 0 14px 32px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.38), inset 0 -2px 6px rgba(0,0,0,0.25);
           }
@@ -1061,32 +669,16 @@
           .hero { padding: 130px 0 90px; min-height: 90vh; display: flex; align-items: center; }
           .hero-inner { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 48px; align-items: center; }
           .hero-title {
-            font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(44px, 5.5vw, 76px);
-            line-height: 1.08; margin: 0 0 22px;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(44px, 5.5vw, 76px); line-height: 1.08; margin: 0 0 22px;
             background: linear-gradient(135deg, #fff 30%, #a5f3fc 65%, #38bdf8 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
           }
-          .typewriter-cursor {
-            display: inline-block;
-            margin-left: 4px;
-            font-weight: 400;
-            color: #a5f3fc;
-            -webkit-text-fill-color: #a5f3fc;
-            animation: blinkCursor 0.8s steps(2, start) infinite;
-          }
-          .typewriter-cursor.is-idle {
-            animation: blinkCursor 1.1s steps(2, start) infinite;
-          }
-          @keyframes blinkCursor {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0; }
-          }
+          .typewriter-cursor { display: inline-block; margin-left: 4px; font-weight: 400; color: #a5f3fc; -webkit-text-fill-color: #a5f3fc; animation: blinkCursor 0.8s steps(2, start) infinite; }
+          .typewriter-cursor.is-idle { animation: blinkCursor 1.1s steps(2, start) infinite; }
+          @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
           .hero-sub { font-size: 18px; line-height: 1.7; max-width: 58ch; margin: 0 0 36px; color: rgba(255,255,255,0.88); }
           .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
-          .btn-primary, .btn-ghost {
-            display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px;
-            padding: 15px 28px; border-radius: 999px; text-decoration: none; color: #fff;
-          }
+          .btn-primary, .btn-ghost { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 28px; border-radius: 999px; text-decoration: none; color: #fff; }
           .btn-primary { background: linear-gradient(145deg, rgba(255,255,255,0.3), rgba(255,255,255,0.08)); border: 1px solid rgba(255,255,255,0.5); }
           .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); }
 
@@ -1095,38 +687,16 @@
           .lanyard-elastic { transform-origin: top center; cursor: grab; user-select: none; will-change: transform; }
           .lanyard-elastic.is-dragging { cursor: grabbing; }
           .lanyard-strap-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: -14px; z-index: 5; }
-          .fabric-lanyard-strap {
-            width: 36px;
-            background-color: #090b0f;
-            background-repeat: repeat-y;
-            background-size: 36px 190px;
-            border-left: 1px solid rgba(255,255,255,0.16);
-            border-right: 1px solid rgba(255,255,255,0.16);
-            box-shadow: inset 0 0 8px rgba(0,0,0,0.85), 0 12px 24px rgba(0,0,0,0.65);
-            margin-top: -120px;
-          }
-          .lanyard-stitch-seam {
-            width: 30px; height: 6px; margin-top: -3px;
-            background: repeating-linear-gradient(90deg, #94a3b8 0 4px, transparent 4px 8px);
-            opacity: 0.75;
-          }
+          .fabric-lanyard-strap { width: 36px; background-color: #090b0f; background-repeat: repeat-y; background-size: 36px 190px; border-left: 1px solid rgba(255,255,255,0.16); border-right: 1px solid rgba(255,255,255,0.16); box-shadow: inset 0 0 8px rgba(0,0,0,0.85), 0 12px 24px rgba(0,0,0,0.65); margin-top: -120px; }
+          .lanyard-stitch-seam { width: 30px; height: 6px; margin-top: -3px; background: repeating-linear-gradient(90deg, #94a3b8 0 4px, transparent 4px 8px); opacity: 0.75; }
           .lanyard-clip-ring { width: 24px; height: 10px; border: 3px solid #cbd5e1; border-radius: 6px; margin-top: -1px; }
-          .lanyard-clip-body {
-            width: 20px; height: 28px; border-radius: 5px 5px 8px 8px; margin-top: -3px;
-            background: linear-gradient(135deg, #f8fafc, #94a3b8 50%, #475569);
-            display: flex; justify-content: center; align-items: flex-end; padding-bottom: 4px;
-          }
+          .lanyard-clip-body { width: 20px; height: 28px; border-radius: 5px 5px 8px 8px; margin-top: -3px; background: linear-gradient(135deg, #f8fafc, #94a3b8 50%, #475569); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 4px; }
           .lanyard-clip-pin { width: 8px; height: 10px; background: #1e293b; border-radius: 3px; }
 
           .id-card-tilt { width: 280px; height: 390px; perspective: 1200px; }
           .id-card-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
           .id-card-flip.is-flipped { transform: rotateY(180deg); }
-          .id-card-face {
-            position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-            border-radius: 24px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.42);
-            background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
-            box-shadow: 0 30px 60px rgba(0,0,0,0.78);
-          }
+          .id-card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 24px; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.42); background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04)); box-shadow: 0 30px 60px rgba(0,0,0,0.78); }
           .id-card-front { padding: 10px; }
           .id-card-back { transform: rotateY(180deg); padding: 48px 22px 22px; background: linear-gradient(160deg, rgba(15,23,42,0.94), rgba(2,6,23,0.98)); }
           .id-card-slot { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 48px; height: 9px; border-radius: 999px; background: #020205; border: 1px solid rgba(255,255,255,0.35); z-index: 4; }
@@ -1142,32 +712,11 @@
           .id-back-row { display: flex; gap: 10px; align-items: flex-start; }
           .id-back-hint { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.55); }
 
-          .marquee-cross {
-            position: relative;
-            height: 132px;
-            margin: 36px 0 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: visible;
-            z-index: 3;
-          }
+          .marquee-cross { position: relative; height: 132px; margin: 36px 0 20px; display: flex; align-items: center; justify-content: center; overflow: visible; z-index: 3; }
           .marquee-wrap { overflow: hidden; padding: 13px 0; border-radius: 0; border-left: none; border-right: none; }
-          .marquee-cross .marquee-wrap {
-            position: absolute;
-            width: 114vw;
-            left: -7vw;
-          }
-          .marquee-cross-a {
-            transform: translateY(-10px) rotate(3.2deg);
-            z-index: 2;
-            background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(56,189,248,0.08));
-          }
-          .marquee-cross-b {
-            transform: translateY(10px) rotate(-3.2deg);
-            z-index: 1;
-            background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
-          }
+          .marquee-cross .marquee-wrap { position: absolute; width: 114vw; left: -7vw; }
+          .marquee-cross-a { transform: translateY(-10px) rotate(3.2deg); z-index: 2; background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(56,189,248,0.08)); }
+          .marquee-cross-b { transform: translateY(10px) rotate(-3.2deg); z-index: 1; background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)); }
           .marquee-track { display: flex; width: max-content; will-change: transform; }
           .marquee-ltr { animation: marqueeLtr 26s linear infinite; }
           .marquee-rtl { animation: marqueeRtl 24s linear infinite; }
@@ -1205,219 +754,60 @@
           .skill-chip { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 14px; border-radius: 26px; font-weight: 700; }
           .skill-icon { width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 
-          /* =====================================================================
-             CERTIFICATION FOLDERS (NO GREY SHADOW, UNIFIED FOLDER FOOT, NO DRIVE)
-          ===================================================================== */
-          .cert-folder-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 18px;
-            align-items: start;
-          }
-          @media (max-width: 1120px) {
-            .cert-folder-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-          }
-          @media (max-width: 768px) {
-            .cert-folder-grid { grid-template-columns: 1fr; gap: 24px; }
-          }
+          /* CERTIFICATIONS (CLEAN CARD, NO FLAP/PONI, NO OVERLAP, LIGHTBOX) */
+          .cert-folder-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: start; }
+          @media (max-width: 1120px) { .cert-folder-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+          @media (max-width: 768px) { .cert-folder-grid { grid-template-columns: 1fr; gap: 24px; } }
 
-          .cert-folder-item {
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-          }
-          .cert-folder-item:hover {
-            transform: translateY(-4px);
-          }
+          .cert-folder-item { display: flex; flex-direction: column; min-width: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+          .cert-folder-item:hover { transform: translateY(-4px); }
 
           .cert-folder-stage {
-            position: relative;
-            width: 100%;
+            position: relative; width: 100%; border-radius: 22px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.22); background: rgba(12,16,24,0.92);
+            box-shadow: 0 18px 34px rgba(0,0,0,0.65);
           }
-
-          .cert-photo-frame {
-            position: relative;
-            width: 100%;
-            height: 152px;
-            border-radius: 20px 20px 0 0;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.04);
-            border-top: 1px solid rgba(255, 255, 255, 0.22);
-            border-left: 1px solid rgba(255, 255, 255, 0.14);
-            border-right: 1px solid rgba(255, 255, 255, 0.14);
+          .cert-photo-frame { position: relative; width: 100%; aspect-ratio: 1.42 / 1; overflow: hidden; background: rgba(255,255,255,0.04); }
+          .cert-photo-frame.is-clickable { cursor: zoom-in; }
+          .cert-photo-frame.is-clickable:focus-visible { outline: 2px solid var(--cert-accent, #7dd3fc); outline-offset: -2px; }
+          .cert-photo-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease; }
+          .cert-photo-frame.is-clickable:hover .cert-photo-img { transform: scale(1.05); filter: brightness(0.92); }
+          .cert-zoom-badge {
+            position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(9,12,18,0.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.32); opacity: 0; transform: scale(0.9);
+            transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none;
           }
-
-          .cert-photo-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top;
-            display: block;
-          }
-
-          .cert-photo-fallback {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            background: linear-gradient(155deg, rgba(30, 41, 59, 0.72), rgba(10, 15, 25, 0.92));
-            font-family: 'Syne', sans-serif;
-            font-size: 13px;
-          }
-
-          .cert-folder-shell {
-            position: relative;
-            z-index: 3;
-            margin-top: -32px;
-          }
-
-          .cert-folder-flap {
-            width: 56%;
-            height: 15px;
-            border-radius: 14px 14px 0 0;
-            background: rgba(16, 20, 29, 0.88);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-top: 1.5px solid rgba(255, 255, 255, 0.36);
-            border-left: 1.5px solid rgba(255, 255, 255, 0.22);
-            border-right: 1px solid rgba(255, 255, 255, 0.14);
-          }
+          .cert-photo-frame.is-clickable:hover .cert-zoom-badge,
+          .cert-photo-frame.is-clickable:focus-visible .cert-zoom-badge { opacity: 1; transform: scale(1); }
+          @media (hover: none) { .cert-zoom-badge { opacity: 0.9; transform: scale(1); } }
+          .cert-photo-fallback { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(155deg, rgba(30,41,59,0.72), rgba(10,15,25,0.92)); font-family: 'Syne', sans-serif; font-size: 13px; }
 
           .cert-folder-foot {
-            border-radius: 0 20px 22px 22px;
-            background: linear-gradient(180deg, rgba(22, 27, 38, 0.88), rgba(9, 12, 18, 0.96));
-            backdrop-filter: blur(22px) saturate(185%);
-            -webkit-backdrop-filter: blur(22px) saturate(185%);
-            border-top: 1.5px solid rgba(255, 255, 255, 0.42);
-            border-left: 1.5px solid rgba(255, 255, 255, 0.24);
-            border-right: 1px solid rgba(255, 255, 255, 0.12);
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.18);
+            background: linear-gradient(180deg, rgba(22,27,38,0.94), rgba(9,12,18,0.98));
+            backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border-top: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 1px rgba(255,255,255,0.14);
           }
+          .cert-foot-btn { width: 100%; min-height: 64px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: transparent; border: none; color: #fff; cursor: pointer; text-align: left; }
+          .cert-foot-label { flex: 1; min-width: 0; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
+          .cert-foot-controls { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0; }
+          .cert-dots { display: inline-flex; gap: 2.5px; align-items: center; }
+          .cert-dots i { display: block; width: 4px; height: 4px; border-radius: 50%; border: 1.2px solid rgba(255,255,255,0.85); }
 
-          .cert-foot-btn {
-            width: 100%;
-            min-height: 68px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            background: transparent;
-            border: none;
-            color: #fff;
-            cursor: pointer;
-            text-align: left;
-          }
-
-          .cert-foot-label {
-            font-family: 'Syne', sans-serif;
-            font-size: 16px;
-            font-weight: 800;
-            line-height: 1.15;
-            letter-spacing: 0.2px;
-            color: #fff;
-          }
-
-          .cert-foot-controls {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 10px;
-            border-radius: 13px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            flex-shrink: 0;
-          }
-
-          .cert-dots {
-            display: inline-flex;
-            gap: 2.5px;
-            align-items: center;
-          }
-          .cert-dots i {
-            display: block;
-            width: 4.5px;
-            height: 4.5px;
-            border-radius: 50%;
-            border: 1.25px solid rgba(255, 255, 255, 0.85);
-          }
-
-          .cert-drawer-panel {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-          }
-          .cert-folder-item.is-open .cert-drawer-panel {
-            grid-template-rows: 1fr;
-          }
-
-          .cert-drawer-inner {
-            overflow: hidden;
-            margin-top: 8px;
-            border-radius: 18px;
-            background: rgba(12, 16, 24, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 0 12px;
-            opacity: 0;
-            transition: padding 0.28s ease, opacity 0.28s ease;
-          }
-          .cert-folder-item.is-open .cert-drawer-inner {
-            padding: 12px;
-            opacity: 1;
-          }
-
-          .cert-bullet-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-          }
-          .cert-bullet-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-          }
-          .cert-dot {
-            width: 6px;
-            height: 6px;
-            margin-top: 6px;
-            border-radius: 50%;
-            background: var(--cert-accent, #7dd3fc);
-            box-shadow: 0 0 8px var(--cert-accent, #7dd3fc);
-            flex-shrink: 0;
-          }
-          .cert-bullet-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: rgba(255, 255, 255, 0.92);
-            text-decoration: none;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1.35;
-          }
-          .cert-bullet-link:hover {
-            color: var(--cert-accent, #7dd3fc);
-            text-decoration: underline;
-          }
+          .cert-drawer-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+          .cert-folder-item.is-open .cert-drawer-panel { grid-template-rows: 1fr; }
+          .cert-drawer-inner { overflow: hidden; margin-top: 8px; border-radius: 18px; background: rgba(12,16,24,0.82); border: 1px solid rgba(255,255,255,0.16); padding: 0 12px; opacity: 0; transition: padding 0.28s ease, opacity 0.28s ease; }
+          .cert-folder-item.is-open .cert-drawer-inner { padding: 12px; opacity: 1; }
+          .cert-bullet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+          .cert-bullet-list li { display: flex; align-items: flex-start; gap: 8px; }
+          .cert-dot { width: 6px; height: 6px; margin-top: 6px; border-radius: 50%; background: var(--cert-accent, #7dd3fc); box-shadow: 0 0 8px var(--cert-accent, #7dd3fc); flex-shrink: 0; }
+          .cert-bullet-link { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.92); text-decoration: none; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+          .cert-bullet-link:hover { color: var(--cert-accent, #7dd3fc); text-decoration: underline; }
 
           .exp-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
           .exp-arrow { width: 44px; height: 44px; border: none; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-          .exp-track {
-            display: flex;
-            align-items: flex-start;
-            gap: 24px;
-            overflow-x: auto;
-            padding: 24px 4px 28px;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-          }
+          .exp-track { display: flex; align-items: flex-start; gap: 24px; overflow-x: auto; padding: 24px 4px 28px; scrollbar-width: none; -ms-overflow-style: none; }
           .exp-track::-webkit-scrollbar { display: none; }
           .exp-card { flex: 0 0 330px; position: relative; padding: 34px 26px 26px; border-radius: 30px; }
           .exp-card-icon { position: absolute; top: -20px; left: 26px; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #fff); display: flex; align-items: center; justify-content: center; }
@@ -1433,20 +823,8 @@
           .contact-flip-card.is-flipped { width: 290px; }
           .contact-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
           .contact-flip-card.is-flipped .contact-flip-inner { transform: rotateY(180deg); }
-          .contact-face {
-            position: absolute; inset: 0;
-            backface-visibility: hidden; -webkit-backface-visibility: hidden;
-            display: flex; align-items: center; justify-content: center; border-radius: 22px;
-            overflow: hidden;
-          }
-          .contact-back {
-            transform: rotateY(180deg);
-            padding: 0 42px 0 18px;
-            justify-content: flex-start;
-            background: linear-gradient(145deg, rgba(15,23,42,0.86), rgba(30,41,59,0.72));
-            backdrop-filter: blur(20px) saturate(190%);
-            -webkit-backdrop-filter: blur(20px) saturate(190%);
-          }
+          .contact-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 22px; overflow: hidden; }
+          .contact-back { transform: rotateY(180deg); padding: 0 42px 0 18px; justify-content: flex-start; background: linear-gradient(145deg, rgba(15,23,42,0.86), rgba(30,41,59,0.72)); backdrop-filter: blur(20px) saturate(190%); -webkit-backdrop-filter: blur(20px) saturate(190%); }
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Syne', sans-serif; font-size: 13px; color: #fff; }
           .contact-landing-url { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -1455,12 +833,12 @@
           .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 72px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.6); font-size: 14px; }
           .footer-meta span { display: inline-flex; align-items: center; gap: 8px; }
 
-          .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(18px); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 24px; }
-          .lightbox-inner { max-width: 960px; width: 100%; padding: 14px; }
-          .lightbox-inner img { width: 100%; border-radius: 22px; display: block; }
-          .lightbox-caption { display: flex; justify-content: space-between; align-items: center; padding: 18px 8px 6px; }
+          .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.84); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+          .lightbox-inner { max-width: 960px; width: 100%; padding: 14px; border-radius: 28px; }
+          .lightbox-inner img { width: auto; max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 18px; display: block; margin: 0 auto; }
+          .lightbox-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 8px 4px; }
           .lightbox-caption p { margin: 0; font-family: 'Syne', sans-serif; font-weight: 700; }
-          .lightbox-caption button { width: 42px; height: 42px; border-radius: 22px; border: none; background: rgba(255,255,255,0.14); color: #fff; font-size: 22px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+          .lightbox-caption button { width: 42px; height: 42px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.14); color: #fff; font-size: 22px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
           @media (max-width: 960px) {
             .hero { padding-top: 90px; }
@@ -1476,15 +854,7 @@
 
           @media (max-width: 768px) {
             .contact-logo-grid { flex-direction: column; align-items: center; gap: 16px; }
-            .filter-container {
-              display: flex;
-              flex-direction: column;
-              align-items: stretch;
-              width: 100%;
-              border-radius: 24px;
-              padding: 8px;
-              gap: 6px;
-            }
+            .filter-container { display: flex; flex-direction: column; align-items: stretch; width: 100%; border-radius: 24px; padding: 8px; gap: 6px; }
             .filter-segment { width: 100%; text-align: left; font-size: 13.5px; padding: 10px 16px; }
           }
         `}</style>
