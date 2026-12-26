@@ -13,7 +13,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Sora:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Sora:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -976,6 +976,7 @@
       const [lightbox, setLightbox] = useState(null);
       const [activeSection, setActiveSection] = useState("top");
       const expRef = useRef(null);
+      const [skill, setSkill] = useState(null);
 
       useEffect(() => {
         if (!lightbox) return;
@@ -1170,13 +1171,22 @@
                 <div key={g.name} className="skill-group">
                   <h3 className="skill-group-title">{g.name}</h3>
                   <div className="skill-grid">
-                    {g.items.map((s) => (
-                      <div key={s.name} className="skill-chip liquid-glass-clear" style={{ "--c": s.color }}>
-                        <div className="skill-icon"><Icon name={s.icon} size={18} color={s.color} /></div>
+                    {g.items.map((s, i) => (
+                      <button type="button" key={s.name} className={`skill-chip liquid-glass-clear ${skill === s.name ? "active" : ""}`} style={{ "--c": s.color, "--d": `${i * -0.45}s` }} aria-pressed={skill === s.name} onClick={() => setSkill(skill === s.name ? null : s.name)}>
+                        <div className="skill-icon"><Icon name={s.icon} size={20} color={s.color} /></div>
                         <span>{s.name}</span>
-                      </div>
+                      </button>
                     ))}
                   </div>
+                  {g.items.some((s) => s.name === skill) && (
+                    <div className="skill-panel" aria-live="polite">
+                      <strong>{skill}</strong>
+                      {PROJECTS.filter((p) => p.tools.includes(skill)).map((p) => (
+                        <button type="button" key={p.id} onClick={() => { setFilter(p.tag); scrollTo("projects"); }}>{p.title}</button>
+                      ))}
+                      {!PROJECTS.some((p) => p.tools.includes(skill)) && <span>Part of my {g.name} toolkit</span>}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -1913,13 +1923,24 @@
             background: linear-gradient(90deg, #1e3a9f, rgba(30,58,159,0.35));
           }
           @media (min-width: 961px) { .hero-inner { grid-template-columns: minmax(0, 1fr) 300px; } }
-          .hero-copy { container-type: inline-size; }
-          .hero-name { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: clamp(30px, 8vw, 72px); font-size: 11.6cqw; letter-spacing: -0.015em; line-height: 1.15; filter: none; }
-          .hero-name span { background-image: linear-gradient(100deg, #fff 0%, #fff 35%, #9cc2ff 45%, #4f7dff 50%, #9cc2ff 55%, #fff 65%, #fff 100%); animation-duration: 6s; }
+          .hero-inner { width: 100%; }
+          .hero-copy { min-width: 0; }
+          .hero-name { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 10.4vw; letter-spacing: -0.02em; line-height: 1.15; filter: none; }
+          .hero-name span { background-image: linear-gradient(100deg, #dce6ff 0%, #a9bdf0 25%, #5f7fd6 45%, #3d5cb8 50%, #5f7fd6 55%, #a9bdf0 75%, #dce6ff 100%); animation-duration: 6s; }
           .hero-name span::after { display: none; }
-          .hero-name::before { content: "Ayu Nadia Irawan"; position: absolute; left: 0; top: 0; z-index: -1; white-space: nowrap; color: #3f6fff; filter: blur(20px); animation: nameLight 3.5s ease-in-out infinite; }
+          .hero-name::before { content: "Ayu Nadia Irawan"; position: absolute; left: 0; top: 0; z-index: -1; white-space: nowrap; color: #2c4aa8; filter: blur(20px); animation: nameLight 3.5s ease-in-out infinite; }
+          @media (min-width: 961px) { .hero-name { font-size: calc((min(100vw, 1140px) - 420px) / 8.5); } }
           @keyframes nameLight { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
           @media (prefers-reduced-motion: reduce) { .hero-name::before { animation: none; opacity: 0.65; } }
+          .skill-chip { color: #fff; cursor: pointer; font-family: 'Manrope', sans-serif; animation: skillFloat 4s ease-in-out var(--d) infinite; transition: scale .15s ease, box-shadow .25s ease; }
+          .skill-chip:hover { scale: 1.05; animation-play-state: paused; }
+          .skill-chip:active { scale: .92; }
+          .skill-chip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+          .skill-chip.active { border-color: var(--c); box-shadow: 0 0 24px color-mix(in srgb, var(--c) 55%, transparent); }
+          @keyframes skillFloat { 50% { translate: 0 -6px; } }
+          .skill-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+          .skill-panel button { cursor: pointer; color: #fff; padding: 10px 16px; min-height: 44px; border-radius: 999px; background: rgba(63,111,255,.2); border: 1px solid rgba(156,194,255,.45); }
+          @media (prefers-reduced-motion: reduce) { .skill-chip { animation: none; } }
         `}</style>
       );
     }
