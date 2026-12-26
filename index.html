@@ -40,7 +40,7 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useRef, useMemo, useCallback } = React;
+    const { useState, useEffect, useRef, useMemo } = React;
 
     /* =========================================================================
        ICONS & BRAND LOGOS
@@ -322,22 +322,23 @@
     const MARQUEE_ITEMS = ["DATA ANALYST", "MACHINE LEARNING", "DEEP LEARNING", "POWER BI", "LOOKER STUDIO", "PYTHON", "SQL", "DAX"];
 
     /* =========================================================================
-       FREE-MOVING PENDULUM LANYARD ID CARD
+       ELASTIC BLACK FABRIC LANYARD ID CARD (1D SPRING + FLIP)
     ========================================================================= */
-    function FreeLanyardIDCard({ photoSrc }) {
+    function ElasticFabricLanyardCard({ photoSrc }) {
       const anchorRef = useRef(null);
-      const physicsRef = useRef({
-        angle: 0.04,
-        vel: 0,
-        offsetX: 0,
-        offsetY: 0,
+      const stateRef = useRef({
+        angle: 0,
+        velAngle: 0,
+        stretch: 0,
+        velStretch: 0,
         dragging: false,
-        dragStartTime: 0,
-        movedDist: 0,
-        lastX: 0,
-        lastY: 0
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        downTime: 0,
+        moved: 0
       });
-      const [renderPose, setRenderPose] = useState({ angle: 0.04, x: 0, y: 0, dragging: false });
+      const [pose, setPose] = useState({ angle: 0, stretch: 0, dragging: false });
       const [flipped, setFlipped] = useState(false);
       const [imgError, setImgError] = useState(false);
 
@@ -345,23 +346,27 @@
         let raf;
         let last = performance.now();
         const step = (now) => {
-          const dt = Math.min((now - last) / 1000, 0.033);
+          const dt = Math.min((now - last) / 1000, 0.032);
           last = now;
-          const p = physicsRef.current;
+          const s = stateRef.current;
 
-          if (!p.dragging) {
-            const gravityAccel = -18 * Math.sin(p.angle);
-            const springX = -110 * p.offsetX;
-            const springY = -130 * p.offsetY;
-            p.vel = (p.vel + (gravityAccel + springX * 0.004) * dt) * Math.pow(0.28, dt);
-            p.angle += p.vel * dt;
-            p.offsetX += (springX * 0.004 * dt);
-            p.offsetY += (springY * 0.004 * dt);
-            p.offsetX *= Math.pow(0.08, dt);
-            p.offsetY *= Math.pow(0.08, dt);
+          if (!s.dragging) {
+            // Elastic angular pendulum (no circular orbit)
+            const kAngle = 145;
+            const dAngle = 10.5;
+            const accAngle = -kAngle * s.angle - dAngle * s.velAngle;
+            s.velAngle += accAngle * dt;
+            s.angle += s.velAngle * dt;
+
+            // Elastic vertical fabric tension
+            const kStretch = 220;
+            const dStretch = 16;
+            const accStretch = -kStretch * s.stretch - dStretch * s.velStretch;
+            s.velStretch += accStretch * dt;
+            s.stretch += s.velStretch * dt;
           }
 
-          setRenderPose({ angle: p.angle, x: p.offsetX, y: p.offsetY, dragging: p.dragging });
+          setPose({ angle: s.angle, stretch: s.stretch, dragging: s.dragging });
           raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
@@ -369,58 +374,72 @@
       }, []);
 
       const onPointerDown = (e) => {
-        const p = physicsRef.current;
-        p.dragging = true;
-        p.dragStartTime = performance.now();
-        p.movedDist = 0;
-        p.lastX = e.clientX;
-        p.lastY = e.clientY;
+        const s = stateRef.current;
+        s.dragging = true;
+        s.pointerId = e.pointerId;
+        s.startX = e.clientX;
+        s.startY = e.clientY;
+        s.downTime = performance.now();
+        s.moved = 0;
         e.currentTarget.setPointerCapture?.(e.pointerId);
       };
 
       const onPointerMove = (e) => {
-        const p = physicsRef.current;
-        if (!p.dragging || !anchorRef.current) return;
+        const s = stateRef.current;
+        if (!s.dragging || s.pointerId !== e.pointerId || !anchorRef.current) return;
         const rect = anchorRef.current.getBoundingClientRect();
-        const dx = e.clientX - p.lastX;
-        const dy = e.clientY - p.lastY;
-        p.movedDist += Math.hypot(dx, dy);
-        p.lastX = e.clientX;
-        p.lastY = e.clientY;
-
         const originX = rect.left + rect.width / 2;
-        const originY = rect.top;
-        const vx = e.clientX - originX;
-        const vy = Math.max(80, e.clientY - originY);
+        const dx = e.clientX - originX;
+        const dy = e.clientY - s.startY;
 
-        p.angle = Math.max(-0.85, Math.min(0.85, Math.atan2(vx, vy)));
-        p.offsetX = Math.max(-95, Math.min(95, (e.clientX - originX) * 0.25));
-        p.offsetY = Math.max(-20, Math.min(90, (e.clientY - (originY + 260)) * 0.35));
-        p.vel = dx * 0.14;
+        s.moved = Math.max(s.moved, Math.hypot(e.clientX - s.startX, dy));
+
+        // Bounded elastic angle & vertical stretch
+        const targetAngle = Math.max(-0.34, Math.min(0.34, dx / 440));
+        const targetStretch = Math.max(-18, Math.min(64, dy * 0.42));
+
+        s.velAngle = (targetAngle - s.angle) * 18;
+        s.angle = targetAngle;
+        s.velStretch = (targetStretch - s.stretch) * 18;
+        s.stretch = targetStretch;
       };
 
       const onPointerUp = (e) => {
-        const p = physicsRef.current;
-        if (!p.dragging) return;
-        p.dragging = false;
+        const s = stateRef.current;
+        if (!s.dragging || s.pointerId !== e.pointerId) return;
+        s.dragging = false;
+        s.pointerId = null;
         e.currentTarget.releasePointerCapture?.(e.pointerId);
 
-        const elapsed = performance.now() - p.dragStartTime;
-        if (p.movedDist < 8 && elapsed < 320) {
+        const elapsed = performance.now() - s.downTime;
+        if (s.moved < 9 && elapsed < 340) {
           setFlipped((f) => !f);
-          p.vel += (Math.random() > 0.5 ? 1 : -1) * 2.2;
+          s.velStretch = 260;
+          s.velAngle = (Math.random() > 0.5 ? 1 : -1) * 1.3;
+        } else {
+          s.velStretch = -120;
         }
       };
 
-      const deg = (renderPose.angle * 180) / Math.PI;
-      const strapLen = Math.max(210, 260 + renderPose.y * 0.65);
+      const deg = (pose.angle * 180) / Math.PI;
+      const strapHeight = Math.max(200, 245 + pose.stretch);
+      const namePatternSvg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="190" viewBox="0 0 36 190">
+          <rect width="36" height="190" fill="#090b0f"/>
+          <line x1="2" y1="0" x2="2" y2="190" stroke="#272d38" stroke-width="1.2"/>
+          <line x1="34" y1="0" x2="34" y2="190" stroke="#272d38" stroke-width="1.2"/>
+          <g transform="translate(22, 178) rotate(-90)">
+            <text x="0" y="0" fill="#f3f4f6" font-family="Space Grotesk, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.4">AYU NADIA IRAWAN</text>
+          </g>
+        </svg>`
+      );
 
       return (
-        <div ref={anchorRef} className="lanyard-free-anchor">
+        <div ref={anchorRef} className="lanyard-anchor">
           <div
-            className={`lanyard-swing ${renderPose.dragging ? "is-dragging" : ""}`}
+            className={`lanyard-elastic ${pose.dragging ? "is-dragging" : ""}`}
             style={{
-              transform: `translate3d(${renderPose.x}px, ${renderPose.y}px, 0) rotate(${deg}deg)`
+              transform: `translate3d(0, ${pose.stretch * 0.45}px, 0) rotate(${deg}deg)`
             }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -428,7 +447,14 @@
             onPointerCancel={onPointerUp}
           >
             <div className="lanyard-strap-wrap">
-              <div className="lanyard-strap" style={{ height: `${strapLen}px` }} />
+              <div
+                className="fabric-lanyard-strap"
+                style={{
+                  height: `${strapHeight}px`,
+                  backgroundImage: `url("data:image/svg+xml,${namePatternSvg}")`
+                }}
+              />
+              <div className="lanyard-stitch-seam" />
               <div className="lanyard-clip-ring" />
               <div className="lanyard-clip-body">
                 <div className="lanyard-clip-pin" />
@@ -478,7 +504,7 @@
                     </div>
                     <div className="id-back-hint">
                       <Icon name="rotate-cw" size={12} color="rgba(255,255,255,0.55)" />
-                      <span>Drag to swing · Tap to flip</span>
+                      <span>Pull elastically · Tap to flip</span>
                     </div>
                   </div>
                 </div>
@@ -490,7 +516,7 @@
     }
 
     /* =========================================================================
-       CONTACT LOGOS (FLIP TO REVEAL LINK)
+       CONTACT LOGOS (SQUARISH CARDS, FLIP TO REVEAL LINK)
     ========================================================================= */
     function ContactLogos() {
       const [activeId, setActiveId] = useState(null);
@@ -514,10 +540,10 @@
                     }
                   }}
                 >
-                  <div className="contact-face contact-front liquid-glass-sub">
+                  <div className="contact-face contact-front liquid-glass-box">
                     <Logo size={30} color={item.color} />
                   </div>
-                  <div className="contact-face contact-back liquid-glass-sub" onClick={(e) => e.stopPropagation()}>
+                  <div className="contact-face contact-back liquid-glass-box" onClick={(e) => e.stopPropagation()}>
                     <a
                       href={item.href}
                       target={item.id === "gmail" ? undefined : "_blank"}
@@ -662,7 +688,7 @@
               </div>
 
               <div className="hero-card-col">
-                <FreeLanyardIDCard photoSrc={IMG_PROFILE} />
+                <ElasticFabricLanyardCard photoSrc={IMG_PROFILE} />
               </div>
             </div>
           </section>
@@ -895,6 +921,11 @@
             background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
             backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
           }
+          .liquid-glass-box {
+            background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+            backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.36); border-radius: 22px;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.42), inset 0 1.5px 2px rgba(255,255,255,0.28);
+          }
 
           .hero { padding: 130px 0 90px; min-height: 90vh; display: flex; align-items: center; }
           .hero-inner { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 48px; align-items: center; }
@@ -914,16 +945,26 @@
           .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); }
 
           .hero-card-col { display: flex; justify-content: center; align-items: flex-start; }
-          .lanyard-free-anchor { position: relative; display: flex; justify-content: center; touch-action: none; }
-          .lanyard-swing { transform-origin: top center; cursor: grab; user-select: none; will-change: transform; }
-          .lanyard-swing.is-dragging { cursor: grabbing; }
+          .lanyard-anchor { position: relative; display: flex; justify-content: center; touch-action: none; }
+          .lanyard-elastic { transform-origin: top center; cursor: grab; user-select: none; will-change: transform; }
+          .lanyard-elastic.is-dragging { cursor: grabbing; }
           .lanyard-strap-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: -14px; z-index: 5; }
-          .lanyard-strap {
-            width: 30px; background: linear-gradient(90deg, #0b1120, #1e293b 50%, #0b1120);
-            border-left: 1px solid rgba(255,255,255,0.18); border-right: 1px solid rgba(255,255,255,0.18);
+          .fabric-lanyard-strap {
+            width: 36px;
+            background-color: #090b0f;
+            background-repeat: repeat-y;
+            background-size: 36px 190px;
+            border-left: 1px solid rgba(255,255,255,0.16);
+            border-right: 1px solid rgba(255,255,255,0.16);
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.85), 0 12px 24px rgba(0,0,0,0.65);
             margin-top: -120px;
           }
-          .lanyard-clip-ring { width: 24px; height: 10px; border: 3px solid #cbd5e1; border-radius: 6px; margin-top: -3px; }
+          .lanyard-stitch-seam {
+            width: 30px; height: 6px; margin-top: -3px;
+            background: repeating-linear-gradient(90deg, #94a3b8 0 4px, transparent 4px 8px);
+            opacity: 0.75;
+          }
+          .lanyard-clip-ring { width: 24px; height: 10px; border: 3px solid #cbd5e1; border-radius: 6px; margin-top: -1px; }
           .lanyard-clip-body {
             width: 20px; height: 28px; border-radius: 5px 5px 8px 8px; margin-top: -3px;
             background: linear-gradient(135deg, #f8fafc, #94a3b8 50%, #475569);
@@ -1018,16 +1059,16 @@
 
           .contact-card { padding: 56px 28px; text-align: center; }
           .contact-logo-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
-          .contact-flip-card { width: 82px; height: 82px; perspective: 1000px; transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-          .contact-flip-card.is-flipped { width: 265px; }
-          .contact-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+          .contact-flip-card { width: 88px; height: 84px; perspective: 1000px; transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+          .contact-flip-card.is-flipped { width: 272px; }
+          .contact-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
           .contact-flip-card.is-flipped .contact-flip-inner { transform: rotateY(180deg); }
-          .contact-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 999px; }
+          .contact-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 22px; }
           .contact-back { transform: rotateY(180deg); padding: 0 40px 0 20px; justify-content: flex-start; background: rgba(15,23,42,0.92); }
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Syne', sans-serif; font-size: 13px; color: #fff; }
           .contact-landing-url { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-          .contact-close-flip { position: absolute; right: 12px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+          .contact-close-flip { position: absolute; right: 12px; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
           .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 72px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.6); font-size: 14px; }
           .footer-meta span { display: inline-flex; align-items: center; gap: 8px; }
@@ -1037,7 +1078,7 @@
           .lightbox-inner img { width: 100%; border-radius: 22px; display: block; }
           .lightbox-caption { display: flex; justify-content: space-between; align-items: center; padding: 18px 8px 6px; }
           .lightbox-caption p { margin: 0; font-family: 'Syne', sans-serif; font-weight: 700; }
-          .lightbox-caption button { width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(255,255,255,0.14); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+          .lightbox-caption button { width: 42px; height: 42px; border-radius: 22px; border: none; background: rgba(255,255,255,0.14); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
           @media (max-width: 960px) {
             .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 60px; }
