@@ -73,6 +73,8 @@
     const X = (p) => <Icon name="x" {...p} />;
     const Award = (p) => <Icon name="award" {...p} />;
     const Briefcase = (p) => <Icon name="briefcase" {...p} />;
+    const GraduationCap = (p) => <Icon name="graduation-cap" {...p} />;
+    const RotateCw = (p) => <Icon name="rotate-cw" {...p} />;
 
     /* =========================================================================
        IMAGE ASSETS
@@ -303,6 +305,33 @@
       { id: "contact", label: "Contact" },
     ];
 
+    const CONTACT_ITEMS = [
+      {
+        id: "gmail",
+        label: "Gmail",
+        icon: Mail,
+        href: "mailto:halloo.ayu@gmail.com",
+        display: "halloo.ayu@gmail.com",
+        color: "#F87171",
+      },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        icon: Linkedin,
+        href: "https://www.linkedin.com/in/ayunada/",
+        display: "linkedin.com/in/ayunada",
+        color: "#38BDF8",
+      },
+      {
+        id: "github",
+        label: "GitHub",
+        icon: Github,
+        href: "https://github.com/hallooayu",
+        display: "github.com/hallooayu",
+        color: "#E2E8F0",
+      },
+    ];
+
     /* =========================================================================
        HOOKS
     ========================================================================= */
@@ -376,35 +405,36 @@
     }
 
     /* =========================================================================
-       INTERACTIVE 3D LANYARD ID CARD (FULL PHOTO + BOUNCE ON PRESS)
+       INTERACTIVE 3D LANYARD ID CARD (FULL PHOTO FRONT + PROFILE BACK)
     ========================================================================= */
     function LanyardIDCard({ photoSrc }) {
-      const cardRef = useRef(null);
+      const tiltRef = useRef(null);
       const [imgError, setImgError] = useState(false);
       const [isHovered, setIsHovered] = useState(false);
       const [isPressed, setIsPressed] = useState(false);
+      const [isFlipped, setIsFlipped] = useState(false);
       const [bounce, setBounce] = useState(false);
       const reduced = usePrefersReducedMotion();
 
       const handleMove = useCallback((e) => {
-        if (reduced || !cardRef.current) return;
-        const rect = cardRef.current.getBoundingClientRect();
+        if (reduced || !tiltRef.current) return;
+        const rect = tiltRef.current.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         const px = x / rect.width;
         const py = y / rect.height;
         const rotY = (px - 0.5) * 20;
         const rotX = (0.5 - py) * 16;
-        cardRef.current.style.setProperty("--mx", `${px * 100}%`);
-        cardRef.current.style.setProperty("--my", `${py * 100}%`);
-        cardRef.current.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
+        tiltRef.current.style.setProperty("--mx", `${px * 100}%`);
+        tiltRef.current.style.setProperty("--my", `${py * 100}%`);
+        tiltRef.current.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
       }, [reduced]);
 
       const handleLeave = useCallback(() => {
         setIsHovered(false);
         setIsPressed(false);
-        if (!cardRef.current) return;
-        cardRef.current.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+        if (!tiltRef.current) return;
+        tiltRef.current.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
       }, []);
 
       const triggerBounce = useCallback(() => {
@@ -415,18 +445,21 @@
         });
       }, []);
 
+      const handleClick = useCallback(() => {
+        setIsFlipped((prev) => !prev);
+        triggerBounce();
+      }, [triggerBounce]);
+
       return (
         <div 
           className={`lanyard-scene ${isHovered ? 'is-hovered' : ''} ${isPressed ? 'is-pressed' : ''} ${bounce ? 'is-bouncing' : ''}`}
-          aria-label="Interactive 3D Photo ID Card"
+          aria-label="Interactive 3D Photo ID Card - click to flip"
           onPointerDown={() => setIsPressed(true)}
-          onPointerUp={() => {
-            setIsPressed(false);
-            triggerBounce();
-          }}
+          onPointerUp={() => setIsPressed(false)}
           onPointerLeave={handleLeave}
+          onClick={handleClick}
         >
-          {/* Hanging Strap & Metal Clip */}
+          {/* Hanging Strap & Metal Clip (Longer Strap) */}
           <div className="lanyard-strap-wrap">
             <div className="lanyard-strap" />
             <div className="lanyard-clip-ring" />
@@ -435,37 +468,142 @@
             </div>
           </div>
 
-          {/* 3D Full-Photo ID Card Body */}
+          {/* 3D Tilt Wrapper */}
           <div
-            ref={cardRef}
-            className="id-card"
+            ref={tiltRef}
+            className="id-card-tilt"
             onMouseEnter={() => setIsHovered(true)}
             onMouseMove={handleMove}
             onMouseLeave={handleLeave}
           >
-            {/* Dynamic Holographic Glare */}
-            <div className="id-card-glare" />
-
-            {/* Top Card Punch Slot */}
-            <div className="id-card-slot" />
-
-            {/* Full Photo Container */}
-            <div className="id-card-photo-full">
-              {!imgError ? (
-                <img 
-                  src={photoSrc} 
-                  alt="Ayu Nadia Irawan" 
-                  draggable="false"
-                  onError={() => setImgError(true)}
-                />
-              ) : (
-                <div className="id-card-photo-fallback">
-                  <Icon name="user" size={48} color="rgba(255,255,255,0.5)" />
-                  <span>assets/profile.jpg</span>
+            {/* 3D Flip Inner */}
+            <div className={`id-card-flip ${isFlipped ? 'is-flipped' : ''}`}>
+              
+              {/* FRONT FACE: FULL PHOTO ONLY */}
+              <div className="id-card-face id-card-front">
+                <div className="id-card-glare" />
+                <div className="id-card-slot" />
+                <div className="id-card-photo-full">
+                  {!imgError ? (
+                    <img 
+                      src={photoSrc} 
+                      alt="Ayu Nadia Irawan" 
+                      draggable="false"
+                      onError={() => setImgError(true)}
+                    />
+                  ) : (
+                    <div className="id-card-photo-fallback">
+                      <Icon name="user" size={48} color="rgba(255,255,255,0.5)" />
+                      <span>assets/profile.jpg</span>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+
+              {/* BACK FACE: PERSONAL PROFILE */}
+              <div className="id-card-face id-card-back">
+                <div className="id-card-glare" />
+                <div className="id-card-slot" />
+                
+                <div className="id-back-content">
+                  <div className="id-back-badge">PROFILE</div>
+                  <h3 className="id-back-name">Ayu Nadia Irawan</h3>
+                  <p className="id-back-role">Data Analyst & AI/ML Enthusiast</p>
+
+                  <div className="id-back-divider" />
+
+                  <div className="id-back-details">
+                    <div className="id-back-row">
+                      <GraduationCap size={14} color="#38bdf8" />
+                      <span>D4 International Marketing Management — Politeknik Tempo</span>
+                    </div>
+                    <div className="id-back-row">
+                      <Award size={14} color="#38bdf8" />
+                      <span>BNSP Certified: Data Analyst & Digital Marketing</span>
+                    </div>
+                    <div className="id-back-row">
+                      <MapPin size={14} color="#38bdf8" />
+                      <span>South Tangerang, Indonesia</span>
+                    </div>
+                    <div className="id-back-row">
+                      <Mail size={14} color="#38bdf8" />
+                      <span>halloo.ayu@gmail.com</span>
+                    </div>
+                  </div>
+
+                  <div className="id-back-hint">
+                    <RotateCw size={12} /> Click card to flip
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       CONTACT SECTION: LOGOS ONLY, FLIP/EXPAND TO SHOW LANDING LINK
+    ========================================================================= */
+    function ContactLogos() {
+      const [activeId, setActiveId] = useState(null);
+
+      return (
+        <div className="contact-logo-grid">
+          {CONTACT_ITEMS.map((item) => {
+            const IconCmp = item.icon;
+            const isActive = activeId === item.id;
+            return (
+              <div key={item.id} className={`contact-flip-card ${isActive ? 'is-flipped' : ''}`}>
+                <div
+                  className="contact-flip-inner"
+                  onClick={() => setActiveId(isActive ? null : item.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${item.label} - click to reveal link`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveId(isActive ? null : item.id);
+                    }
+                  }}
+                >
+                  {/* FRONT: LOGO ONLY */}
+                  <div className="contact-face contact-front liquid-glass-sub">
+                    <IconCmp size={30} color={item.color} />
+                  </div>
+
+                  {/* BACK: LANDING LINK */}
+                  <div
+                    className="contact-face contact-back liquid-glass-sub"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <a
+                      href={item.href}
+                      target={item.id === 'gmail' ? undefined : '_blank'}
+                      rel={item.id === 'gmail' ? undefined : 'noopener noreferrer'}
+                      className="contact-landing-link"
+                      style={{ color: item.color }}
+                    >
+                      <span className="contact-landing-label">{item.label}</span>
+                      <span className="contact-landing-url">
+                        {item.display} <ExternalLink size={12} />
+                      </span>
+                    </a>
+                    <button
+                      type="button"
+                      className="contact-close-flip"
+                      aria-label="Close"
+                      onClick={() => setActiveId(null)}
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       );
     }
@@ -951,7 +1089,7 @@
             </div>
           </nav>
 
-          {/* HERO WITH 3D FULL-PHOTO ID CARD */}
+          {/* HERO WITH 3D FLIPPABLE ID CARD */}
           <section id="top" className="hero">
             <div className="container hero-inner">
               <div className={mounted ? "hero-copy is-in" : "hero-copy"}>
@@ -1032,17 +1170,13 @@
             </div>
           </section>
 
-          {/* CONTACT */}
+          {/* CONTACT: LOGOS ONLY, FLIP FOR LANDING LINK */}
           <section id="contact" className="section" style={{ paddingBottom: '120px' }}>
             <div className="container">
               <Reveal>
                 <div className="contact-card liquid-glass-clear">
-                  <h2 className="section-title" style={{margin: '0 0 24px'}}>Let's connect.</h2>
-                  <div className="contact-row">
-                    <a className="btn-ghost hover-spring" href="mailto:halloo.ayu@gmail.com"><Mail size={18} /> halloo.ayu@gmail.com</a>
-                    <a className="btn-ghost hover-spring" href="https://www.linkedin.com/in/ayunada/" target="_blank" rel="noopener noreferrer"><Linkedin size={18} /> LinkedIn</a>
-                    <a className="btn-ghost hover-spring" href="https://github.com/hallooayu" target="_blank" rel="noopener noreferrer"><Github size={18} /> GitHub</a>
-                  </div>
+                  <h2 className="section-title" style={{margin: '0 0 32px'}}>Let's connect.</h2>
+                  <ContactLogos />
                 </div>
               </Reveal>
               <div className="footer-meta"><span><MapPin size={16} /> Indonesia</span><span>© 2026 Ayu Nadia Irawan</span></div>
@@ -1260,7 +1394,7 @@
           .hero-cta { display: flex; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
 
           /* =================================================================
-             3D FULL-PHOTO LANYARD ID CARD (BOUNCE UP/DOWN ON PRESS)
+             3D FLIPPABLE LANYARD ID CARD (LONGER STRAP + BOUNCE ON PRESS)
           ================================================================= */
           .lanyard-scene {
             display: flex;
@@ -1303,12 +1437,12 @@
           }
           .lanyard-strap {
             width: 32px;
-            height: 150px;
+            height: 260px;
             background: linear-gradient(90deg, #0b1120 0%, #1e293b 50%, #0b1120 100%);
             border-left: 1px solid rgba(255, 255, 255, 0.16);
             border-right: 1px solid rgba(255, 255, 255, 0.16);
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-            margin-top: -150px;
+            margin-top: -260px;
           }
           .lanyard-clip-ring {
             width: 24px;
@@ -1337,24 +1471,50 @@
             border-radius: 3px;
           }
 
-          .id-card {
-            position: relative;
+          .id-card-tilt {
             width: 280px;
             height: 390px;
+            perspective: 1200px;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          .id-card-flip {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          .id-card-flip.is-flipped {
+            transform: rotateY(180deg);
+          }
+          .id-card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 24px;
+            overflow: hidden;
             background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.35);
             border-top: 2px solid rgba(255, 255, 255, 0.65);
-            border-radius: 24px;
-            padding: 10px;
             box-shadow:
               0 30px 60px rgba(0, 0, 0, 0.78),
               0 0 32px rgba(56, 189, 248, 0.15),
               inset 0 1px 3px rgba(255, 255, 255, 0.45);
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-            overflow: hidden;
-            user-select: none;
             backdrop-filter: blur(18px);
+            user-select: none;
           }
+          .id-card-front {
+            padding: 10px;
+          }
+          .id-card-back {
+            transform: rotateY(180deg);
+            padding: 46px 22px 22px;
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.92) 0%, rgba(2, 6, 23, 0.96) 100%);
+            display: flex;
+            flex-direction: column;
+          }
+
           .id-card-glare {
             position: absolute;
             inset: 0;
@@ -1364,7 +1524,7 @@
             transition: opacity 0.3s ease;
             z-index: 4;
           }
-          .id-card:hover .id-card-glare { opacity: 1; }
+          .id-card-tilt:hover .id-card-glare { opacity: 1; }
 
           .id-card-slot {
             position: absolute;
@@ -1407,6 +1567,69 @@
             font-family: 'Space Grotesk', sans-serif;
           }
 
+          /* Back Face Profile Typography */
+          .id-back-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            z-index: 2;
+          }
+          .id-back-badge {
+            align-self: flex-start;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #020617;
+            background: linear-gradient(135deg, #a5f3fc, #38bdf8);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+          }
+          .id-back-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 0 0 6px;
+            color: #ffffff;
+          }
+          .id-back-role {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #a5f3fc;
+            margin: 0;
+          }
+          .id-back-divider {
+            height: 1px;
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.5), rgba(255, 255, 255, 0.08));
+            margin: 18px 0;
+          }
+          .id-back-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 12px;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.85);
+          }
+          .id-back-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+          }
+          .id-back-hint {
+            margin-top: auto;
+            padding-top: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.45);
+          }
+
           @media (max-width: 960px) {
             .hero { padding: 120px 0 80px; }
             .hero-inner { 
@@ -1416,7 +1639,7 @@
             }
             .hero-badges, .hero-cta { justify-content: center; }
             .hero-sub { margin-left: auto; margin-right: auto; }
-            .lanyard-strap { height: 70px; margin-top: -20px; }
+            .lanyard-strap { height: 120px; margin-top: -40px; }
           }
 
           /* Sections & Layout */
@@ -1534,9 +1757,106 @@
           .cert-item-label { flex: 1; }
           .cert-item-icon { flex-shrink: 0; color: #bae6fd; }
 
-          /* Contact & Footer */
-          .contact-card { padding: 60px; text-align: center; display: flex; flex-direction: column; align-items: center; }
-          .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 24px; }
+          /* Contact: Flippable Logo Buttons */
+          .contact-card { padding: 60px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+          .contact-logo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin-top: 12px;
+          }
+          .contact-flip-card {
+            width: 82px;
+            height: 82px;
+            perspective: 1000px;
+            transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          .contact-flip-card.is-flipped {
+            width: 260px;
+          }
+          .contact-flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+          }
+          .contact-flip-card.is-flipped .contact-flip-inner {
+            transform: rotateY(180deg);
+          }
+          .contact-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+          }
+          .contact-front:hover {
+            transform: scale(1.06);
+          }
+          .contact-front {
+            transition: transform 0.3s ease;
+          }
+          .contact-back {
+            transform: rotateY(180deg);
+            padding: 0 42px 0 22px;
+            justify-content: flex-start;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(255, 255, 255, 0.08));
+          }
+          .contact-landing-link {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-decoration: none;
+            width: 100%;
+            overflow: hidden;
+          }
+          .contact-landing-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+          }
+          .contact-landing-url {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            margin-top: 2px;
+          }
+          .contact-close-flip {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+          }
+          .contact-close-flip:hover {
+            background: rgba(255,255,255,0.2);
+          }
+
           .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 80px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 14.5px; color: rgba(255,255,255,0.58); font-weight: 600; }
           .footer-meta span { display: inline-flex; align-items: center; gap: 8px; }
 
