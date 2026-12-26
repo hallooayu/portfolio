@@ -376,12 +376,14 @@
     }
 
     /* =========================================================================
-       INTERACTIVE 3D LANYARD ID CARD
+       INTERACTIVE 3D LANYARD ID CARD (FULL PHOTO + BOUNCE ON PRESS)
     ========================================================================= */
     function LanyardIDCard({ photoSrc }) {
       const cardRef = useRef(null);
       const [imgError, setImgError] = useState(false);
       const [isHovered, setIsHovered] = useState(false);
+      const [isPressed, setIsPressed] = useState(false);
+      const [bounce, setBounce] = useState(false);
       const reduced = usePrefersReducedMotion();
 
       const handleMove = useCallback((e) => {
@@ -391,36 +393,49 @@
         const y = e.clientY - rect.top;
         const px = x / rect.width;
         const py = y / rect.height;
-        const rotY = (px - 0.5) * 24;
-        const rotX = (0.5 - py) * 20;
+        const rotY = (px - 0.5) * 20;
+        const rotX = (0.5 - py) * 16;
         cardRef.current.style.setProperty("--mx", `${px * 100}%`);
         cardRef.current.style.setProperty("--my", `${py * 100}%`);
-        cardRef.current.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.03)`;
+        cardRef.current.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
       }, [reduced]);
 
       const handleLeave = useCallback(() => {
         setIsHovered(false);
+        setIsPressed(false);
         if (!cardRef.current) return;
         cardRef.current.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
       }, []);
 
+      const triggerBounce = useCallback(() => {
+        setBounce(false);
+        requestAnimationFrame(() => {
+          setBounce(true);
+          setTimeout(() => setBounce(false), 750);
+        });
+      }, []);
+
       return (
         <div 
-          className={`lanyard-scene ${isHovered ? 'is-hovered' : ''}`}
-          aria-label="Interactive 3D ID Card"
+          className={`lanyard-scene ${isHovered ? 'is-hovered' : ''} ${isPressed ? 'is-pressed' : ''} ${bounce ? 'is-bouncing' : ''}`}
+          aria-label="Interactive 3D Photo ID Card"
+          onPointerDown={() => setIsPressed(true)}
+          onPointerUp={() => {
+            setIsPressed(false);
+            triggerBounce();
+          }}
+          onPointerLeave={handleLeave}
         >
           {/* Hanging Strap & Metal Clip */}
           <div className="lanyard-strap-wrap">
-            <div className="lanyard-strap">
-              <span>AYU NADIA</span>
-            </div>
+            <div className="lanyard-strap" />
             <div className="lanyard-clip-ring" />
             <div className="lanyard-clip-body">
               <div className="lanyard-clip-pin" />
             </div>
           </div>
 
-          {/* 3D ID Card Body */}
+          {/* 3D Full-Photo ID Card Body */}
           <div
             ref={cardRef}
             className="id-card"
@@ -434,52 +449,21 @@
             {/* Top Card Punch Slot */}
             <div className="id-card-slot" />
 
-            {/* Card Header */}
-            <div className="id-card-header">
-              <span className="id-card-tag">DATA & AI</span>
-              <span className="id-card-year">2026</span>
-            </div>
-
-            <div className="id-card-role">
-              <span className="id-card-role-top">JUNIOR</span>
-              <span className="id-card-role-main">ANALYST</span>
-            </div>
-
-            {/* Main Photo Area */}
-            <div className="id-card-body">
-              <div className="id-card-photo-frame">
-                {!imgError ? (
-                  <img 
-                    src={photoSrc} 
-                    alt="Ayu Nadia Irawan" 
-                    onError={() => setImgError(true)}
-                  />
-                ) : (
-                  <div className="id-card-photo-fallback">
-                    <Icon name="user" size={48} color="rgba(255,255,255,0.5)" />
-                    <span>assets/profile.jpg</span>
-                  </div>
-                )}
-                <div className="id-card-name-badge">
-                  AYU NADIA IRAWAN
+            {/* Full Photo Container */}
+            <div className="id-card-photo-full">
+              {!imgError ? (
+                <img 
+                  src={photoSrc} 
+                  alt="Ayu Nadia Irawan" 
+                  draggable="false"
+                  onError={() => setImgError(true)}
+                />
+              ) : (
+                <div className="id-card-photo-fallback">
+                  <Icon name="user" size={48} color="rgba(255,255,255,0.5)" />
+                  <span>assets/profile.jpg</span>
                 </div>
-              </div>
-              <div className="id-card-side-text">
-                DATA ANALYTICS & AI
-              </div>
-            </div>
-
-            {/* Card Footer */}
-            <div className="id-card-footer">
-              <div className="id-card-footer-left">
-                <span className="id-card-portfolio">PORTFOLIO</span>
-                <span className="id-card-location">
-                  <MapPin size={10} /> INDONESIA
-                </span>
-              </div>
-              <div className="id-card-barcode" aria-hidden="true">
-                <span /><span /><span /><span /><span /><span /><span /><span /><span /><span />
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -952,7 +936,7 @@
           
           <div className="scroll-progress" style={{ width: `${progress}%` }} />
 
-          {/* DYNAMIC ISLAND NAVIGATION */}
+          {/* DYNAMIC ISLAND NAVIGATION — TRANSPARENT LIQUID GLASS */}
           <nav className={`dynamic-island ${scrolled ? 'is-scrolled' : ''}`}>
             <div className="island-links">
               {NAV_LINKS.map((n) => (
@@ -967,7 +951,7 @@
             </div>
           </nav>
 
-          {/* HERO WITH 3D ID CARD */}
+          {/* HERO WITH 3D FULL-PHOTO ID CARD */}
           <section id="top" className="hero">
             <div className="container hero-inner">
               <div className={mounted ? "hero-copy is-in" : "hero-copy"}>
@@ -1100,54 +1084,62 @@
           .portfolio-root * { box-sizing: border-box; }
           .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
 
-          /* Dynamic Island Navigation */
+          /* Dynamic Island Navigation — Ultra-Transparent Liquid Glass */
           .dynamic-island {
             position: fixed;
-            top: 24px;
+            top: 22px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 9000;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-            backdrop-filter: blur(18px) saturate(190%);
-            -webkit-backdrop-filter: blur(18px) saturate(190%);
-            border-top: 1.5px solid rgba(255, 255, 255, 0.45);
-            border-left: 1.5px solid rgba(255, 255, 255, 0.25);
-            border-right: 1px solid rgba(255, 255, 255, 0.12);
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06) 100%);
+            backdrop-filter: blur(10px) saturate(160%);
+            -webkit-backdrop-filter: blur(10px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.55);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 999px;
-            padding: 8px 12px;
+            padding: 6px 10px;
             display: flex;
             align-items: center;
             box-shadow:
-              0 16px 36px rgba(0, 0, 0, 0.55),
-              inset 0 2px 3px rgba(255, 255, 255, 0.35),
-              inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+              0 12px 32px rgba(0, 0, 0, 0.45),
+              inset 0 1px 1px rgba(255, 255, 255, 0.6),
+              inset 0 -2px 6px rgba(255, 255, 255, 0.12);
             transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
           }
           .dynamic-island.is-scrolled {
-            top: 16px;
-            padding: 6px 10px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(15, 20, 35, 0.45));
+            top: 14px;
+            padding: 5px 8px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 55%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(14px) saturate(170%);
+            -webkit-backdrop-filter: blur(14px) saturate(170%);
           }
           .island-links { display: flex; gap: 4px; }
           .island-link {
             background: transparent;
-            border: none;
-            color: rgba(255, 255, 255, 0.72);
+            border: 1px solid transparent;
+            color: rgba(255, 255, 255, 0.78);
             font-family: 'Plus Jakarta Sans';
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13.5px;
             padding: 8px 18px;
             border-radius: 999px;
             cursor: pointer;
             outline: none;
             white-space: nowrap;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
             transition: all 0.3s ease;
           }
-          .island-link:hover, .island-link.active {
+          .island-link:hover {
             color: #fff;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
-            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+          }
+          .island-link.active {
+            color: #fff;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
           }
           @media (max-width: 768px) {
             .dynamic-island { width: 92%; justify-content: flex-start; top: 16px; overflow-x: auto; scrollbar-width: none; }
@@ -1268,7 +1260,7 @@
           .hero-cta { display: flex; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
 
           /* =================================================================
-             3D LANYARD ID CARD STYLES
+             3D FULL-PHOTO LANYARD ID CARD (BOUNCE UP/DOWN ON PRESS)
           ================================================================= */
           .lanyard-scene {
             display: flex;
@@ -1276,14 +1268,30 @@
             align-items: center;
             transform-origin: top center;
             animation: lanyardSway 5.5s ease-in-out infinite;
-            padding-top: 0;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-tap-highlight-color: transparent;
           }
           .lanyard-scene.is-hovered {
             animation-play-state: paused;
           }
+          .lanyard-scene.is-pressed {
+            animation: none;
+            transform: translateY(36px) scale(0.98) !important;
+          }
+          .lanyard-scene.is-bouncing {
+            animation: lanyardBounce 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+          }
           @keyframes lanyardSway {
-            0%, 100% { transform: rotate(-2.5deg); }
-            50% { transform: rotate(2.5deg); }
+            0%, 100% { transform: rotate(-2.2deg); }
+            50% { transform: rotate(2.2deg); }
+          }
+          @keyframes lanyardBounce {
+            0%   { transform: translateY(36px); }
+            30%  { transform: translateY(-16px); }
+            55%  { transform: translateY(10px); }
+            78%  { transform: translateY(-4px); }
+            100% { transform: translateY(0px); }
           }
 
           .lanyard-strap-wrap {
@@ -1294,26 +1302,13 @@
             z-index: 5;
           }
           .lanyard-strap {
-            width: 34px;
-            height: 110px;
+            width: 32px;
+            height: 150px;
             background: linear-gradient(90deg, #0b1120 0%, #1e293b 50%, #0b1120 100%);
-            border-left: 1px solid rgba(56, 189, 248, 0.25);
-            border-right: 1px solid rgba(56, 189, 248, 0.25);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border-left: 1px solid rgba(255, 255, 255, 0.16);
+            border-right: 1px solid rgba(255, 255, 255, 0.16);
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-            margin-top: -110px;
-          }
-          .lanyard-strap span {
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: 2.5px;
-            color: rgba(165, 243, 252, 0.85);
-            white-space: nowrap;
+            margin-top: -150px;
           }
           .lanyard-clip-ring {
             width: 24px;
@@ -1345,108 +1340,54 @@
           .id-card {
             position: relative;
             width: 280px;
-            background: linear-gradient(160deg, rgba(15, 23, 42, 0.94) 0%, rgba(2, 6, 23, 0.98) 100%);
-            border: 1.5px solid rgba(165, 243, 252, 0.35);
-            border-top: 2px solid rgba(255, 255, 255, 0.6);
-            border-radius: 22px;
-            padding: 18px 18px 20px;
+            height: 390px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-top: 2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 24px;
+            padding: 10px;
             box-shadow:
-              0 30px 60px rgba(0, 0, 0, 0.75),
-              0 0 30px rgba(56, 189, 248, 0.16),
-              inset 0 1px 2px rgba(255, 255, 255, 0.35);
+              0 30px 60px rgba(0, 0, 0, 0.78),
+              0 0 32px rgba(56, 189, 248, 0.15),
+              inset 0 1px 3px rgba(255, 255, 255, 0.45);
             transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
             overflow: hidden;
             user-select: none;
             backdrop-filter: blur(18px);
           }
-          .id-card:hover {
-            box-shadow:
-              0 36px 70px rgba(0, 0, 0, 0.85),
-              0 0 42px rgba(56, 189, 248, 0.28),
-              inset 0 1px 3px rgba(255, 255, 255, 0.5);
-          }
           .id-card-glare {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(165, 243, 252, 0.18), transparent 60%);
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.22), transparent 60%);
             opacity: 0;
             transition: opacity 0.3s ease;
-            z-index: 3;
+            z-index: 4;
           }
           .id-card:hover .id-card-glare { opacity: 1; }
 
           .id-card-slot {
-            width: 52px;
-            height: 10px;
-            background: #020205;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 9px;
+            background: rgba(2, 2, 5, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 999px;
-            margin: 0 auto 14px;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 5;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
           }
 
-          .id-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-          }
-          .id-card-tag {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: #020617;
-            background: linear-gradient(135deg, #a5f3fc, #38bdf8);
-            padding: 3px 9px;
-            border-radius: 6px;
-          }
-          .id-card-year {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.65);
-          }
-
-          .id-card-role {
-            display: flex;
-            flex-direction: column;
-            line-height: 0.95;
-            margin-bottom: 14px;
-          }
-          .id-card-role-top {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: rgba(165, 243, 252, 0.85);
-            margin-bottom: 2px;
-          }
-          .id-card-role-main {
-            font-family: 'Syne', sans-serif;
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            color: #ffffff;
-          }
-
-          .id-card-body {
-            display: flex;
-            gap: 10px;
-            align-items: stretch;
-            margin-bottom: 16px;
-          }
-          .id-card-photo-frame {
-            position: relative;
-            flex: 1;
-            height: 225px;
-            border-radius: 14px;
+          .id-card-photo-full {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
             overflow: hidden;
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
             background: linear-gradient(135deg, #1e293b, #0f172a);
           }
-          .id-card-photo-frame img {
+          .id-card-photo-full img {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -1465,85 +1406,6 @@
             font-size: 11px;
             font-family: 'Space Grotesk', sans-serif;
           }
-          .id-card-name-badge {
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            bottom: 8px;
-            background: rgba(2, 6, 23, 0.88);
-            border: 1px solid rgba(165, 243, 252, 0.4);
-            backdrop-filter: blur(8px);
-            color: #ffffff;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            text-align: center;
-            letter-spacing: 0.6px;
-            padding: 6px 8px;
-            border-radius: 8px;
-          }
-          .id-card-side-text {
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: rgba(255, 255, 255, 0.35);
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-
-          .id-card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding-top: 12px;
-            border-top: 1px solid rgba(255, 255, 255, 0.14);
-          }
-          .id-card-footer-left {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-          }
-          .id-card-portfolio {
-            font-family: 'Syne', sans-serif;
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #a5f3fc;
-          }
-          .id-card-location {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            color: rgba(255, 255, 255, 0.6);
-          }
-          .id-card-barcode {
-            display: flex;
-            align-items: stretch;
-            gap: 2.5px;
-            height: 26px;
-          }
-          .id-card-barcode span {
-            background: rgba(255, 255, 255, 0.78);
-            border-radius: 1px;
-          }
-          .id-card-barcode span:nth-child(1) { width: 3px; }
-          .id-card-barcode span:nth-child(2) { width: 1.5px; }
-          .id-card-barcode span:nth-child(3) { width: 4px; }
-          .id-card-barcode span:nth-child(4) { width: 2px; }
-          .id-card-barcode span:nth-child(5) { width: 1px; }
-          .id-card-barcode span:nth-child(6) { width: 3px; }
-          .id-card-barcode span:nth-child(7) { width: 2px; }
-          .id-card-barcode span:nth-child(8) { width: 4px; }
-          .id-card-barcode span:nth-child(9) { width: 1.5px; }
-          .id-card-barcode span:nth-child(10) { width: 3px; }
 
           @media (max-width: 960px) {
             .hero { padding: 120px 0 80px; }
