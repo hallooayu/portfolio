@@ -740,116 +740,124 @@
        ELASTIC BLACK FABRIC LANYARD ID CARD (OPTIMIZED RAF LOOP)
     ========================================================================= */
     function ElasticFabricLanyardCard({ photoSrc }) {
+      const REST = 125; // panjang tali yang terlihat di atas kartu
       const anchorRef = useRef(null);
       const elasticRef = useRef(null);
-      const strapRef = useRef(null);
-      const stateRef = useRef({
-        angle: 0, velAngle: 0, stretch: 0, velStretch: 0,
-        dragging: false, pointerId: null, startX: 0, startY: 0,
-        downTime: 0, moved: 0, idle: true
-      });
+      const bandRef = useRef(null);
+      const edgeRef = useRef(null);
+      const dropRef = useRef(0);
+      const stateRef = useRef({ x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, dragging: false, idle: true, moved: 0 });
       const [dragging, setDragging] = useState(false);
       const [flipped, setFlipped] = useState(false);
       const [imgError, setImgError] = useState(false);
 
-      const applyTransform = useCallback(() => {
+      const draw = useCallback(() => {
         const s = stateRef.current;
-        if (elasticRef.current) {
-          const deg = (s.angle * 180) / Math.PI;
-          elasticRef.current.style.transform = `translate3d(0, ${s.stretch * 0.45}px, 0) rotate(${deg}deg)`;
-        }
-        if (strapRef.current) {
-          strapRef.current.style.height = `${Math.max(200, 245 + s.stretch)}px`;
-        }
+        if (!elasticRef.current || !bandRef.current) return;
+        elasticRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) rotate(${s.r}rad)`;
+        const top = -dropRef.current;
+        const endY = REST + s.y;
+        const len = endY - top;
+        const bend = Math.min(140, len * 0.3);
+        // digambar dari kartu ke atas, supaya nama terbaca dari bawah ke atas
+        const d = `M ${s.x} ${endY + 2} C ${s.x + Math.sin(s.r) * bend} ${endY - Math.cos(s.r) * bend}, ${-s.vx * 0.04} ${top + len * 0.5}, 0 ${top}`;
+        bandRef.current.setAttribute("d", d);
+        edgeRef.current.setAttribute("d", d);
       }, []);
 
       useEffect(() => {
+        const s = stateRef.current;
+        const measure = () => {
+          if (!anchorRef.current) return;
+          const top = anchorRef.current.getBoundingClientRect().top + window.scrollY;
+          dropRef.current = Math.max(0, Math.ceil(top)) + 20;
+          draw();
+        };
+        measure();
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          Object.assign(s, { x: 200, y: -340, r: -0.6, idle: false }); // jatuh saat halaman dibuka
+          draw();
+        }
+        const ro = new ResizeObserver(measure);
+        ro.observe(document.body);
+
         let raf;
         let last = performance.now();
         const step = (now) => {
-          const dt = Math.min((now - last) / 1000, 0.032);
+          let dt = Math.min((now - last) / 1000, 0.032);
           last = now;
-          const s = stateRef.current;
-
-          if (!s.dragging && !s.idle) {
-            s.velAngle += (-145 * s.angle - 10.5 * s.velAngle) * dt;
-            s.angle += s.velAngle * dt;
-            s.velStretch += (-220 * s.stretch - 16 * s.velStretch) * dt;
-            s.stretch += s.velStretch * dt;
-
-            if (
-              Math.abs(s.angle) < 0.0008 &&
-              Math.abs(s.velAngle) < 0.002 &&
-              Math.abs(s.stretch) < 0.08 &&
-              Math.abs(s.velStretch) < 0.2
-            ) {
-              s.angle = 0;
-              s.velAngle = 0;
-              s.stretch = 0;
-              s.velStretch = 0;
-              s.idle = true;
+          if (!s.idle) {
+            const h = dt / 4;
+            for (let i = 0; i < 4; i++) {
+              if (!s.dragging) {
+                s.vx += (-30 * s.x - 1.1 * s.vx) * h; // ayunan kiri-kanan
+                s.vy += (-140 * s.y - 2.6 * s.vy) * h; // pantulan atas-bawah
+                s.x += s.vx * h;
+                s.y += s.vy * h;
+              }
+              const target = -Math.atan2(s.x, 260);
+              s.vr += (70 * (target - s.r) - 2.4 * s.vr) * h;
+              s.r += s.vr * h;
             }
-            applyTransform();
+            if (!s.dragging && Math.abs(s.x) + Math.abs(s.y) < 0.3 && Math.abs(s.vx) + Math.abs(s.vy) < 2 && Math.abs(s.r) < 0.002 && Math.abs(s.vr) < 0.01) {
+              Object.assign(s, { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, idle: true });
+            }
+            draw();
           }
           raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
-        return () => cancelAnimationFrame(raf);
-      }, [applyTransform]);
+        return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+      }, [draw]);
 
       const onPointerDown = (e) => {
         const s = stateRef.current;
-        s.dragging = true;
-        s.idle = false;
-        s.pointerId = e.pointerId;
-        s.startX = e.clientX;
-        s.startY = e.clientY;
-        s.downTime = performance.now();
-        s.moved = 0;
+        Object.assign(s, {
+          dragging: true, idle: false, pointerId: e.pointerId, moved: 0, downTime: performance.now(),
+          sx: e.clientX, sy: e.clientY, ox: s.x, oy: s.y, lastT: performance.now(), vx: 0, vy: 0
+        });
         setDragging(true);
         e.currentTarget.setPointerCapture?.(e.pointerId);
       };
 
       const onPointerMove = (e) => {
         const s = stateRef.current;
-        if (!s.dragging || s.pointerId !== e.pointerId || !anchorRef.current) return;
-        const rect = anchorRef.current.getBoundingClientRect();
-        const dx = e.clientX - (rect.left + rect.width / 2);
-        const dy = e.clientY - s.startY;
-        s.moved = Math.max(s.moved, Math.hypot(e.clientX - s.startX, dy));
-        const targetAngle = Math.max(-0.34, Math.min(0.34, dx / 440));
-        const targetStretch = Math.max(-18, Math.min(64, dy * 0.42));
-        s.velAngle = (targetAngle - s.angle) * 18;
-        s.angle = targetAngle;
-        s.velStretch = (targetStretch - s.stretch) * 18;
-        s.stretch = targetStretch;
-        applyTransform();
+        if (!s.dragging || s.pointerId !== e.pointerId) return;
+        const dx = e.clientX - s.sx;
+        const dy = e.clientY - s.sy;
+        const x = Math.max(-260, Math.min(260, s.ox + dx));
+        const y = Math.max(-90, Math.min(180, s.oy + dy));
+        const now = performance.now();
+        const dt = Math.max(0.008, (now - s.lastT) / 1000);
+        Object.assign(s, { vx: (x - s.x) / dt, vy: (y - s.y) / dt, x, y, lastT: now, moved: Math.max(s.moved, Math.hypot(dx, dy)) });
       };
 
       const onPointerUp = (e) => {
         const s = stateRef.current;
         if (!s.dragging || s.pointerId !== e.pointerId) return;
         s.dragging = false;
-        s.pointerId = null;
-        s.idle = false;
         setDragging(false);
-        e.currentTarget.releasePointerCapture?.(e.pointerId);
+        if (performance.now() - s.lastT > 90) { s.vx = 0; s.vy = 0; }
+        s.vx = Math.max(-1400, Math.min(1400, s.vx));
+        s.vy = Math.max(-1400, Math.min(1400, s.vy));
         if (s.moved < 9 && performance.now() - s.downTime < 340) {
           setFlipped((f) => !f);
-          s.velStretch = 260;
-          s.velAngle = (Math.random() > 0.5 ? 1 : -1) * 1.3;
-        } else {
-          s.velStretch = -120;
+          s.vy = 850;
+          s.vx = Math.random() > 0.5 ? 520 : -520;
         }
       };
-
-      const namePatternSvg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="190" viewBox="0 0 36 190"><rect width="36" height="190" fill="#090714"/><line x1="2" y1="0" x2="2" y2="190" stroke="#3b2f63" stroke-width="1.2"/><line x1="34" y1="0" x2="34" y2="190" stroke="#3b2f63" stroke-width="1.2"/><g transform="translate(22, 178) rotate(-90)"><text x="0" y="0" fill="#e0f2fe" font-family="Space Grotesk, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.4">AYU NADIA IRAWAN</text></g></svg>`
-      );
 
       return (
         <div ref={anchorRef} className="lanyard-anchor">
           <div className="hero-orbit-halo" aria-hidden="true" />
+          <svg className="lanyard-band" width="1" height="1" aria-hidden="true">
+            <path ref={edgeRef} fill="none" stroke="#4a3d7a" strokeWidth="38" />
+            <path id="lanyard-path" ref={bandRef} fill="none" stroke="#090714" strokeWidth="35" />
+            <text fill="#e0f2fe" fontSize="10" fontWeight="700" letterSpacing="2.4" dy="3.5">
+              <textPath href="#lanyard-path" startOffset="22">{Array(8).fill("AYU NADIA IRAWAN").join("\u00a0\u00a0\u00a0\u2022\u00a0\u00a0\u00a0")}</textPath>
+            </text>
+          </svg>
+          <div style={{ height: REST, flex: "none" }} />
           <div
             ref={elasticRef}
             className={`lanyard-elastic ${dragging ? "is-dragging" : ""}`}
@@ -859,11 +867,6 @@
             onPointerCancel={onPointerUp}
           >
             <div className="lanyard-strap-wrap">
-              <div
-                ref={strapRef}
-                className="fabric-lanyard-strap"
-                style={{ height: "245px", backgroundImage: `url("data:image/svg+xml,${namePatternSvg}")` }}
-              />
               <div className="lanyard-stitch-seam" />
               <div className="lanyard-clip-ring" />
               <div className="lanyard-clip-body"><div className="lanyard-clip-pin" /></div>
@@ -1431,7 +1434,8 @@
 
           /* LANYARD + ORBIT HALO */
           .hero-card-col { display: flex; justify-content: center; align-items: flex-start; position: relative; }
-          .lanyard-anchor { position: relative; display: flex; justify-content: center; touch-action: none; }
+          .lanyard-anchor { position: relative; display: flex; flex-direction: column; align-items: center; touch-action: none; }
+          .lanyard-band { position: absolute; left: 50%; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
           .hero-orbit-halo {
             position: absolute; width: 390px; height: 390px; top: 135px; border-radius: 50%;
             border: 1px dashed rgba(167,139,250,0.34);
