@@ -254,6 +254,7 @@
       {
         id: "dicoding",
         title: "Dicoding",
+        accent: "#67E8F9",
         driveUrl: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link",
         items: [
           { name: "Cloud dan Gen AI di AWS", url: "https://drive.google.com/drive/folders/11K3Thr1W28t5lBmigct0ylv5H3HAOul0?usp=drive_link" },
@@ -265,6 +266,7 @@
       {
         id: "digitalent",
         title: "Digitalent",
+        accent: "#7DD3FC",
         driveUrl: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link",
         items: [
           { name: "Data Analyst", url: "https://drive.google.com/drive/folders/1bY4LlxNY-O1K4QjiiRaTPW6kgwHyzNkY?usp=drive_link" },
@@ -277,6 +279,7 @@
       {
         id: "revou",
         title: "RevoU",
+        accent: "#FCD34D",
         driveUrl: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link",
         items: [
           { name: "Intro Data Analytics", url: "https://drive.google.com/drive/folders/1pwUcfWRh_EZUDkm65t-0bNgyatjH3Iyn?usp=drive_link" },
@@ -286,6 +289,7 @@
       {
         id: "ibm",
         title: "IBM SkillsBuild",
+        accent: "#A5B4FC",
         driveUrl: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link",
         items: [
           { name: "Data Analytics", url: "https://drive.google.com/drive/folders/1IA04pFPfw6gpA_WS6HqoD1Ss2NalqeFW?usp=drive_link" },
@@ -300,6 +304,7 @@
       {
         id: "dqlab",
         title: "DQLab",
+        accent: "#6EE7B7",
         driveUrl: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link",
         items: [
           { name: "Excel", url: "https://drive.google.com/drive/folders/1Li7mcqZEVwDCRTGoGY5wIAnwORjCQ2gS?usp=drive_link" },
@@ -676,7 +681,6 @@
     ========================================================================= */
     function Portfolio() {
       const [filter, setFilter] = useState("all");
-      const [openCert, setOpenCert] = useState("dicoding");
       const [openExp, setOpenExp] = useState(null);
       const [lightbox, setLightbox] = useState(null);
       const [activeSection, setActiveSection] = useState("top");
@@ -851,46 +855,36 @@
           <section id="certifications" className="section">
             <div className="container">
               <h2 className="section-title">Certifications</h2>
-              <div className="cert-columns">
-                {CERTIFICATIONS.map((c) => {
-                  const isOpen = openCert === c.id;
-                  return (
-                    <div key={c.id} className={`cert-folder-wrap ${isOpen ? "open" : ""}`}>
-                      <div className="cert-folder-tab" />
-                      <div className="cert-folder-card liquid-glass-clear">
-                        <button type="button" className="cert-col-header" onClick={() => setOpenCert(isOpen ? null : c.id)}>
-                          <div className="cert-icon-wrap liquid-glass-sub"><Icon name="folder" size={19} color="#7dd3fc" /></div>
-                          <h4>{c.title}</h4>
-                          <span className={`cert-chevron ${isOpen ? "open" : ""}`}>
-                            <Icon name="chevron-down" size={16} color="#fff" />
-                          </span>
-                        </button>
-                        <div className="cert-drawer">
-                          <div className="cert-drawer-inner">
-                            <ul className="cert-bullet-list">
-                              {c.items.map((item, idx) => (
-                                <li key={idx}>
-                                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="cert-bullet-link">
-                                    <span>{item.name}</span>
-                                    <ExternalLinkIcon size={12} color="#bae6fd" />
-                                  </a>
-                                </li>
-                              ))}
-                            </ul>
-                            {c.driveUrl && (
-                              <div className="cert-folder-foot">
-                                <a href={c.driveUrl} target="_blank" rel="noopener noreferrer" className="cert-drive-link">
-                                  <span>Drive folder</span>
-                                  <ExternalLinkIcon size={12} color="#fff" />
-                                </a>
-                              </div>
-                            )}
-                          </div>
-                        </div>
+              <div className="cert-horizontal-scroll">
+                {CERTIFICATIONS.map((c) => (
+                  <div key={c.id} className="cert-card-side liquid-glass-clear" style={{ "--cert-accent": c.accent }}>
+                    <div className="cert-card-head">
+                      <div className="cert-icon-wrap liquid-glass-sub">
+                        <Icon name="award" size={18} color={c.accent} />
                       </div>
+                      <h4>{c.title}</h4>
                     </div>
-                  );
-                })}
+                    <ul className="cert-bullet-list">
+                      {c.items.map((item, idx) => (
+                        <li key={idx}>
+                          <span className="cert-dot" />
+                          <a href={item.url} target="_blank" rel="noopener noreferrer" className="cert-bullet-link">
+                            <span>{item.name}</span>
+                            <ExternalLinkIcon size={12} color={c.accent} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    {c.driveUrl && (
+                      <div className="cert-card-foot">
+                        <a href={c.driveUrl} target="_blank" rel="noopener noreferrer" className="cert-drive-link">
+                          <span>Drive folder</span>
+                          <ExternalLinkIcon size={12} color="#fff" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </section>
@@ -981,14 +975,17 @@
           .island-link.active, .island-link:hover { color: #fff; background: rgba(255,255,255,0.14); }
 
           .liquid-glass-clear {
-            background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
-            backdrop-filter: blur(14px) saturate(185%); -webkit-backdrop-filter: blur(14px) saturate(185%);
-            border-top: 1.5px solid rgba(255,255,255,0.52);
-            border-left: 1.5px solid rgba(255,255,255,0.32);
-            border-right: 1px solid rgba(255,255,255,0.12);
-            border-bottom: 1.5px solid rgba(255,255,255,0.08);
+            background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
+            backdrop-filter: blur(18px) saturate(195%); -webkit-backdrop-filter: blur(18px) saturate(195%);
+            border-top: 1.5px solid rgba(255,255,255,0.58);
+            border-left: 1.5px solid rgba(255,255,255,0.36);
+            border-right: 1px solid rgba(255,255,255,0.14);
+            border-bottom: 1.5px solid rgba(255,255,255,0.1);
             border-radius: 32px;
-            box-shadow: 0 24px 48px rgba(0,0,0,0.55), inset 0 1.5px 3px rgba(255,255,255,0.32);
+            box-shadow:
+              0 24px 48px rgba(0,0,0,0.55),
+              inset 0 2px 5px rgba(255,255,255,0.35),
+              inset 0 -2px 6px rgba(0,0,0,0.18);
           }
           .liquid-glass-sub {
             background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
@@ -1153,47 +1150,92 @@
           .skill-chip { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 14px; border-radius: 26px; font-weight: 700; }
           .skill-icon { width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 
-          /* Folder-style Certifications (no preview, no counts) */
-          .cert-columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: start; }
-          @media (max-width: 1120px) { .cert-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-          @media (max-width: 768px) { .cert-columns { grid-template-columns: 1fr; } }
-          .cert-folder-wrap { position: relative; display: flex; flex-direction: column; }
-          .cert-folder-tab {
-            width: 56%;
-            height: 16px;
-            margin-left: 14px;
-            border-radius: 14px 14px 0 0;
-            background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.06));
-            border-top: 1.5px solid rgba(255,255,255,0.48);
-            border-left: 1.5px solid rgba(255,255,255,0.3);
-            border-right: 1px solid rgba(255,255,255,0.18);
-            transform: translateY(2px);
-            transition: transform 0.28s ease;
+          /* Horizontal Side-by-Side Certifications (No counts, Bulleted list, Liquid Glass) */
+          .cert-horizontal-scroll {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 8px 4px 20px;
+            align-items: stretch;
+            scroll-snap-type: x mandatory;
           }
-          .cert-folder-wrap:hover .cert-folder-tab,
-          .cert-folder-wrap.open .cert-folder-tab {
-            transform: translateY(0);
+          .cert-horizontal-scroll::-webkit-scrollbar { height: 6px; }
+          .cert-horizontal-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 999px; }
+          .cert-horizontal-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 999px; }
+          .cert-card-side {
+            flex: 1 0 245px;
+            scroll-snap-align: start;
+            padding: 22px 18px 18px;
+            border-radius: 26px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
           }
-          .cert-folder-card { border-radius: 22px; overflow: hidden; }
-          .cert-col-header { width: 100%; display: flex; align-items: center; gap: 11px; padding: 18px 16px; background: transparent; border: none; color: #fff; cursor: pointer; text-align: left; }
-          .cert-col-header h4 { margin: 0; font-family: 'Syne', sans-serif; font-size: 15px; flex: 1; }
-          .cert-icon-wrap { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-          .cert-chevron { transition: transform 0.3s ease; }
-          .cert-folder-wrap.open .cert-chevron { transform: rotate(180deg); }
-          .cert-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
-          .cert-folder-wrap.open .cert-drawer { grid-template-rows: 1fr; }
-          .cert-drawer-inner { overflow: hidden; }
-          .cert-bullet-list { list-style: none; margin: 0; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 7px; }
-          .cert-bullet-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 7px 11px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); transition: background 0.2s ease, border-color 0.2s ease; }
-          .cert-bullet-link:hover { background: rgba(56,189,248,0.18); border-color: rgba(125,211,252,0.45); }
-          .cert-folder-foot { padding: 0 14px 16px; }
+          .cert-card-side:hover {
+            transform: translateY(-6px);
+            border-top-color: rgba(255,255,255,0.82);
+            box-shadow:
+              0 28px 54px rgba(0,0,0,0.6),
+              inset 0 2px 8px rgba(255,255,255,0.45),
+              inset 0 -2px 6px rgba(0,0,0,0.2);
+          }
+          .cert-card-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.16);
+          }
+          .cert-card-head h4 { margin: 0; font-family: 'Syne', sans-serif; font-size: 17px; color: #fff; }
+          .cert-icon-wrap { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+          .cert-bullet-list {
+            list-style: none;
+            margin: 0 0 18px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+          }
+          .cert-bullet-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+          }
+          .cert-dot {
+            width: 6px;
+            height: 6px;
+            margin-top: 6px;
+            border-radius: 50%;
+            background: var(--cert-accent, #7dd3fc);
+            box-shadow: 0 0 8px var(--cert-accent, #7dd3fc);
+            flex-shrink: 0;
+          }
+          .cert-bullet-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: rgba(255,255,255,0.92);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.38;
+            transition: color 0.2s ease;
+          }
+          .cert-bullet-link:hover {
+            color: var(--cert-accent, #7dd3fc);
+            text-decoration: underline;
+          }
+          .cert-card-foot { margin-top: auto; }
           .cert-drive-link {
             width: 100%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 8px 12px;
+            padding: 9px 12px;
             border-radius: 999px;
             text-decoration: none;
             color: #e0f2fe;
@@ -1201,8 +1243,9 @@
             font-weight: 700;
             background: rgba(255,255,255,0.12);
             border: 1px solid rgba(255,255,255,0.24);
+            transition: background 0.2s ease;
           }
-          .cert-drive-link:hover { background: rgba(255,255,255,0.2); }
+          .cert-drive-link:hover { background: rgba(255,255,255,0.22); }
 
           .exp-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
           .exp-arrow { width: 44px; height: 44px; border: none; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
