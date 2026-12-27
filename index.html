@@ -1014,7 +1014,7 @@
        FLOATING SPOTIFY POPUP (DRAGGABLE ON DESKTOP)
     ========================================================================= */
     function FloatingSpotifyWidget() {
-      const [open, setOpen] = useState(true);
+      const [open, setOpen] = useState(false);
       const [pos, setPos] = useState(null); // null = posisi default pojok kanan bawah
       const dragRef = useRef({ active: false, startX: 0, startY: 0, origX: 0, origY: 0 });
       const cardRef = useRef(null);
@@ -1566,43 +1566,83 @@
             display: block;
             background: #121212;
           }
-          @keyframes spotifySoftBounce {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-9px) scale(1.03); }
-          }
-          .spotify-fab-wrap.is-closed {
-            animation: spotifySoftBounce 2.6s ease-in-out infinite;
-          }
-          .spotify-fab-wrap.is-closed:hover {
-            animation-play-state: paused;
-          }
+          
           /* Tombol Music diperbesar sedikit khusus desktop sebelum dibuka */
           .spotify-fab-toggle {
+            position: relative;
+            overflow: hidden;
             display: inline-flex !important;
             align-items: center;
             gap: 11px;
             padding: 18px 32px !important;
             border-radius: 999px;
             color: #fff;
-            font-size: 17px !important;
+            font-size: 16.5px !important;
             font-weight: 800;
             letter-spacing: 0.3px;
             cursor: grab;
             user-select: none;
             touch-action: none;
-            border: 1.5px solid rgba(103, 232, 249, 0.55) !important;
-            animation: spotifyPopShake 3s ease-in-out infinite !important;
-            transform-origin: center center;
+            border: none !important;
+            background: transparent !important;
+            box-shadow:
+              0 16px 38px rgba(0, 0, 0, 0.6),
+              0 0 24px rgba(103, 232, 249, 0.25) !important;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
           }
+
+          /* Layer 1: Cahaya border yang berputar (lighter) */
+          .spotify-fab-toggle::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+              from 0deg,
+              transparent 0deg,
+              #67e8f9 55deg,
+              rgba(255, 255, 255, 0.95) 85deg,
+              transparent 135deg,
+              rgba(168, 85, 247, 0.8) 220deg,
+              transparent 290deg
+            );
+            animation: rotateBorder 3.6s linear infinite;
+            z-index: 0;
+          }
+
+          /* Layer 2: Isi kaca gelap bening di dalam border (tebal border ~2px) */
+          .spotify-fab-toggle::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 999px;
+            background: linear-gradient(145deg, rgba(16, 18, 38, 0.94), rgba(6, 7, 18, 0.96));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            z-index: 0;
+          }
+
+          /* Pastikan ikon & teks tetap berada di atas layer cahaya */
+          .spotify-fab-toggle > * {
+            position: relative;
+            z-index: 1;
+          }
+
           .spotify-fab-toggle:hover {
-            animation-play-state: paused !important;
-            transform: scale(1.08) !important;
-            box-shadow: 0 16px 40px rgba(56, 189, 248, 0.45) !important;
+            transform: scale(1.05);
+            box-shadow:
+              0 18px 42px rgba(0, 0, 0, 0.65),
+              0 0 34px rgba(103, 232, 249, 0.45) !important;
+          }
+          .spotify-fab-toggle:hover::before {
+            animation-duration: 2s; /* cahaya berputar lebih cepat saat di-hover */
           }
           .spotify-fab-toggle:active {
             cursor: grabbing;
           }
-
+          
           /* Di HP tetap kecil & ringkas */
           @media (max-width: 768px) {
             .spotify-fab-toggle {
@@ -2205,26 +2245,7 @@
           .skill-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
           .skill-panel button { cursor: pointer; color: #fff; padding: 10px 16px; min-height: 44px; border-radius: 999px; background: rgba(63,111,255,.2); border: 1px solid rgba(156,194,255,.45); }
           @media (prefers-reduced-motion: reduce) { .skill-chip { animation: none; } }
-          /* ANIMASI SHAKE + BOUNCE + GLOW UNTUK TOMBOL MUSIC (DESKTOP) */
-          @keyframes spotifyPopShake {
-            0%, 72%, 100% {
-              transform: translateY(0) rotate(0deg) scale(1);
-              box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(103, 232, 249, 0.25);
-            }
-            78% {
-              transform: translateY(-10px) rotate(-4deg) scale(1.06);
-              box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(103, 232, 249, 0.55);
-            }
-            84% {
-              transform: translateY(-12px) rotate(4deg) scale(1.08);
-            }
-            90% {
-              transform: translateY(-6px) rotate(-3deg) scale(1.04);
-            }
-            95% {
-              transform: translateY(-2px) rotate(2deg) scale(1.02);
-            }
-          }
+    
         `}</style>
       );
     }
