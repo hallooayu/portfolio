@@ -31,6 +31,40 @@
   </style>
 </head>
 <body>
+  <!-- SVG FILTER UNTUK EFEK LIQUID GLASS + HOLOGRAM CHROMATIC ABERRATION -->
+  <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
+    <defs>
+      <filter id="glass-hologram-filter" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+        
+        <feOffset in="displaced" dx="-2" dy="0" result="redOffset" />
+        <feColorMatrix in="redOffset" type="matrix"
+          values="1 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" result="red" />
+
+        <feOffset in="displaced" dx="0" dy="0" result="greenOffset" />
+        <feColorMatrix in="greenOffset" type="matrix"
+          values="0 0 0 0 0
+                  0 1 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" result="green" />
+
+        <feOffset in="displaced" dx="2" dy="0" result="blueOffset" />
+        <feColorMatrix in="blueOffset" type="matrix"
+          values="0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 1 0 0
+                  0 0 0 1 0" result="blue" />
+
+        <feBlend in="red" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blue" mode="screen" result="final" />
+      </filter>
+    </defs>
+  </svg>
+
   <div id="root"></div>
 
   <script type="text/babel">
@@ -203,7 +237,6 @@
         const rand = (a, b) => a + Math.random() * (b - a);
         const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
-        // awan nebula dibuat lonjong & sangat halus, jadi tidak tampak seperti bulatan
         const cloud = (g, x, y, r, color, alpha) => {
           g.save();
           g.translate(x, y);
@@ -262,7 +295,6 @@
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(sky, 0, 0);
 
-          // bintang di pita galaksi mengalir pelan
           ctx.save();
           ctx.translate(w / 2, h / 2);
           ctx.rotate(-0.62);
@@ -275,7 +307,6 @@
           }
           ctx.restore();
 
-          // bintang di seluruh langit bergerak dan berkelip
           ctx.fillStyle = "#fff";
           for (const p of field) {
             p.x = (p.x + p.v * dt) % w;
@@ -542,7 +573,7 @@
     ========================================================================= */
     function CertificationsShowcase({ openCert, setOpenCert, onPreview }) {
       const [mode, setMode] = useState("orbit");
-      const [activeIdx, setActiveIdx] = useState(1); // Digitalent centered first
+      const [activeIdx, setActiveIdx] = useState(1);
       const dragRef = useRef({ active: false, startX: 0, dx: 0, moved: false });
       const [dragOffset, setDragOffset] = useState(0);
 
@@ -737,10 +768,10 @@
     }
 
     /* =========================================================================
-       ELASTIC BLACK FABRIC LANYARD ID CARD (OPTIMIZED RAF LOOP)
+       ELASTIC BLACK FABRIC LANYARD ID CARD
     ========================================================================= */
     function ElasticFabricLanyardCard({ photoSrc }) {
-      const REST = 125; // panjang tali yang terlihat di atas kartu
+      const REST = 125;
       const anchorRef = useRef(null);
       const elasticRef = useRef(null);
       const bandRef = useRef(null);
@@ -759,7 +790,6 @@
         const endY = REST + s.y;
         const len = endY - top;
         const bend = Math.min(140, len * 0.3);
-        // digambar dari kartu ke atas, supaya nama terbaca dari bawah ke atas
         const d = `M ${s.x} ${endY + 2} C ${s.x + Math.sin(s.r) * bend} ${endY - Math.cos(s.r) * bend}, ${-s.vx * 0.04} ${top + len * 0.5}, 0 ${top}`;
         bandRef.current.setAttribute("d", d);
         edgeRef.current.setAttribute("d", d);
@@ -775,7 +805,7 @@
         };
         measure();
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          Object.assign(s, { x: 200, y: -340, r: -0.6, idle: false }); // jatuh saat halaman dibuka
+          Object.assign(s, { x: 200, y: -340, r: -0.6, idle: false });
           draw();
         }
         const ro = new ResizeObserver(measure);
@@ -790,8 +820,8 @@
             const h = dt / 4;
             for (let i = 0; i < 4; i++) {
               if (!s.dragging) {
-                s.vx += (-30 * s.x - 1.1 * s.vx) * h; // ayunan kiri-kanan
-                s.vy += (-140 * s.y - 2.6 * s.vy) * h; // pantulan atas-bawah
+                s.vx += (-30 * s.x - 1.1 * s.vx) * h;
+                s.vy += (-140 * s.y - 2.6 * s.vy) * h;
                 s.x += s.vx * h;
                 s.y += s.vy * h;
               }
@@ -980,6 +1010,58 @@
     /* =========================================================================
        APP
     ========================================================================= */
+ 
+    /* =========================================================================
+       FLOATING SPOTIFY MINI-WIDGET
+    ========================================================================= */
+    function FloatingSpotifyWidget() {
+      const [open, setOpen] = useState(false);
+
+      return (
+        <div className={`spotify-fab-wrap ${open ? "is-open" : ""}`}>
+          <div className="spotify-fab-card liquid-glass-clear" aria-hidden={!open}>
+            <div className="spotify-fab-head">
+              <span className="spotify-fab-label">
+                <Icon name="music" size={14} color="#67e8f9" />
+                My Playlist
+              </span>
+              <button
+                type="button"
+                className="spotify-fab-close"
+                onClick={() => setOpen(false)}
+                aria-label="Minimize Spotify player"
+              >
+                ×
+              </button>
+            </div>
+            <iframe
+              title="Ayu Nadia Spotify Playlist"
+              src="https://open.spotify.com/embed/playlist/3Fj1Ttz2bWVTlOUYbfIibN?utm_source=generator&theme=0"
+              width="100%"
+              height="152"
+              frameBorder="0"
+              allowFullScreen
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              className="spotify-fab-iframe"
+            />
+          </div>
+
+          {!open && (
+            <button
+              type="button"
+              className="spotify-fab-toggle liquid-glass-clear"
+              onClick={() => setOpen(true)}
+              aria-label="Open Spotify player"
+            >
+              <Icon name="music" size={18} color="#67e8f9" />
+              <span>Music</span>
+            </button>
+          )}
+        </div>
+      );
+    }
+    
     function Portfolio() {
       const [filter, setFilter] = useState("all");
       const [openCert, setOpenCert] = useState("digitalent");
@@ -996,7 +1078,6 @@
         return () => window.removeEventListener("keydown", onKeyDown);
       }, [lightbox]);
 
-      // Sync active nav pill while scrolling
       useEffect(() => {
         const ids = NAV_LINKS.map((n) => n.id);
         const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
@@ -1038,8 +1119,8 @@
         <div className="portfolio-root">
           <GlobalStyles />
           <GalaxyCosmosCanvas />
-          
 
+          {/* NAVBAR LIQUID GLASS + HOLOGRAM */}
           <nav className="dynamic-island" aria-label="Primary navigation">
             <div className="island-links">
               {NAV_LINKS.map((n) => (
@@ -1258,13 +1339,16 @@
               <div className="contact-card liquid-glass-clear">
                 <TypewriterTitle text="Let's connect." as="h2" className="section-title" style={{ margin: "0 0 32px", position: "relative", zIndex: 2 }} startDelay={450} pauseMs={2200} />
                 <ContactLogos />
-              </div>
+
+             </div>
               <div className="footer-meta">
                 <span><Icon name="map-pin" size={15} color="currentColor" /> Indonesia</span>
                 <span>© 2026 Ayu Nadia Irawan</span>
               </div>
             </div>
           </section>
+
+          <FloatingSpotifyWidget />
 
           {lightbox && (
             <div className="lightbox" onClick={() => setLightbox(null)} role="dialog" aria-modal="true" aria-label={lightbox.title}>
@@ -1310,28 +1394,132 @@
           }
           @media (hover: none) { .cosmic-cursor-glow { display: none; } }
 
-          /* DYNAMIC ISLAND */
+          /* DYNAMIC ISLAND — LIQUID GLASS + HOLOGRAM CHROMATIC ABERRATION */
           .dynamic-island {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9000;
-            background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(139,92,246,0.08));
-            backdrop-filter: blur(18px) saturate(185%); -webkit-backdrop-filter: blur(18px) saturate(185%);
-            border: 1px solid rgba(196,181,253,0.34);
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: url(#glass-hologram-filter) blur(6px) saturate(165%);
+            -webkit-backdrop-filter: blur(14px) saturate(175%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 999px;
             padding: 6px 10px;
-            box-shadow: 0 12px 34px rgba(0,0,0,0.55), 0 0 24px rgba(139,92,246,0.18);
+            box-shadow:
+              inset 0 1px 1px rgba(255, 255, 255, 0.45),
+              inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+              -1.5px 0 10px rgba(255, 0, 128, 0.18),
+              1.5px 0 10px rgba(0, 229, 255, 0.18),
+              0 12px 34px rgba(0, 0, 0, 0.55);
           }
           .island-links { display: flex; gap: 4px; width: max-content; }
           .island-link {
-            background: transparent; border: none; color: rgba(226,232,240,0.78);
-            font-weight: 600; font-size: 13.5px; padding: 8px 16px; border-radius: 999px;
-            cursor: pointer; white-space: nowrap; transition: background 0.22s ease, color 0.22s ease;
+            background: transparent; border: none; color: rgba(255, 255, 255, 0.88);
+            font-weight: 700; font-size: 13.5px; padding: 8px 16px; border-radius: 999px;
+            cursor: pointer; white-space: nowrap;
+            transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease, text-shadow 0.22s ease;
+            text-shadow:
+              -1.2px 0 0 rgba(255, 60, 150, 0.55),
+              1.2px 0 0 rgba(0, 225, 255, 0.55);
           }
           .island-link.active, .island-link:hover {
             color: #fff;
             background: linear-gradient(135deg, rgba(168,85,247,0.34), rgba(56,189,248,0.28));
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.32);
+            text-shadow:
+              -2px 0 4px rgba(255, 60, 150, 0.85),
+              2px 0 4px rgba(0, 225, 255, 0.85),
+              0 0 10px rgba(255, 255, 255, 0.55);
           }
 
+          /* FLOATING SPOTIFY WIDGET */
+          .spotify-fab-wrap {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 8500;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+          }
+          .spotify-fab-card {
+            width: 320px;
+            max-width: calc(100vw - 32px);
+            padding: 10px;
+            border-radius: 22px;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            transform-origin: bottom right;
+          }
+          .spotify-fab-wrap:not(.is-open) .spotify-fab-card {
+            opacity: 0;
+            transform: scale(0.88) translateY(12px);
+            pointer-events: none;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+          }
+          .spotify-fab-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px 8px;
+          }
+          .spotify-fab-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: 'Sora', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e0f2fe;
+          }
+          .spotify-fab-close {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 15px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+          }
+          .spotify-fab-iframe {
+            width: 100%;
+            height: 152px;
+            border: 0;
+            border-radius: 14px;
+            display: block;
+            background: #121212;
+          }
+          .spotify-fab-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+          }
+          .spotify-fab-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(56,189,248,0.28);
+          }
+          @media (max-width: 640px) {
+            .spotify-fab-wrap {
+              right: 14px;
+              bottom: 14px;
+            }
+            .spotify-fab-card {
+              width: min(300px, calc(100vw - 28px));
+            }
+          }
+          
           /* COSMIC LIQUID GLASS */
           .liquid-glass-clear {
             background: linear-gradient(145deg, rgba(255,255,255,0.13), rgba(139,92,246,0.05) 55%, rgba(56,189,248,0.05));
@@ -1554,9 +1742,7 @@
           .skill-chip:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(0,0,0,0.52), 0 0 20px color-mix(in srgb, var(--c) 24%, transparent); }
           .skill-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 
-          /* =========================================================================
-             DYNAMIC GALAXY CERTIFICATIONS (ORBIT STAGE + HOLOGRAPHIC 3D CARDS)
-          ========================================================================= */
+          /* CERTIFICATIONS */
           .certs-section { overflow: clip; }
           .certs-showcase { display: flex; flex-direction: column; gap: 26px; }
           .certs-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
@@ -1572,13 +1758,6 @@
             background: linear-gradient(135deg, rgba(168,85,247,0.46), rgba(56,189,248,0.36));
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
           }
-          .certs-orbit-controls { display: inline-flex; gap: 8px; }
-          .orbit-ctl-btn {
-            width: 42px; height: 42px; border: 1px solid rgba(196,181,253,0.34);
-            color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-            transition: transform 0.2s ease, background 0.2s ease;
-          }
-          .orbit-ctl-btn:hover { transform: scale(1.06); background: rgba(168,85,247,0.28); }
 
           .orbit-stage-wrap { position: relative; padding: 26px 0 8px; display: flex; flex-direction: column; align-items: center; }
           .orbit-ring-bg {
@@ -1627,14 +1806,8 @@
             cursor: pointer;
             user-select: none;
           }
-          .orbit-slot.is-dragging {
-            transition: none;
-          }
-          .orbit-slot.is-center {
-            opacity: 1;
-            filter: none;
-            cursor: grab;
-          }
+          .orbit-slot.is-dragging { transition: none; }
+          .orbit-slot.is-center { opacity: 1; filter: none; cursor: grab; }
           .orbit-slot.is-center:active { cursor: grabbing; }
 
           @keyframes zeroGravityFloat {
@@ -1660,9 +1833,7 @@
           .holo-cert-wrap.is-focused .holo-cert-card {
             box-shadow: 0 26px 58px rgba(0,0,0,0.75), 0 0 42px color-mix(in srgb, var(--cert-accent) 44%, transparent);
           }
-          .holo-border-spin {
-            position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none;
-          }
+          .holo-border-spin { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; }
           .holo-border-spin::before {
             content: "";
             position: absolute;
@@ -1687,23 +1858,9 @@
           @keyframes rotateBorder { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
           .holo-card-body {
-            position: relative;
-            z-index: 1;
-            border-radius: 22px;
-            overflow: hidden;
+            position: relative; z-index: 1; border-radius: 22px; overflow: hidden;
             background: linear-gradient(165deg, rgba(17, 13, 38, 0.96), rgba(6, 5, 16, 0.98));
           }
-          .holo-top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 14px; font-family: 'Sora', sans-serif;
-            font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px;
-            color: rgba(226,232,240,0.85);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-          }
-          .holo-constellation { display: inline-flex; align-items: center; gap: 6px; color: var(--cert-accent); }
-          .holo-star-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cert-accent); box-shadow: 0 0 10px var(--cert-accent); }
-          .holo-count { color: rgba(226,232,240,0.65); }
-
           .holo-photo-frame {
             position: relative; width: 100%; aspect-ratio: 1.45 / 1; overflow: hidden;
             background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--cert-accent) 22%, #0d0a20), #060412 85%);
@@ -1715,9 +1872,7 @@
           .holo-foil-sheen {
             position: absolute; inset: 0; pointer-events: none;
             background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.28) 0%, rgba(196,181,253,0.12) 22%, transparent 56%);
-            opacity: 0;
-            transition: opacity 0.25s ease;
-            mix-blend-mode: screen;
+            opacity: 0; transition: opacity 0.25s ease; mix-blend-mode: screen;
           }
           .holo-cert-card.is-tilting .holo-foil-sheen { opacity: 1; }
 
@@ -1791,14 +1946,7 @@
           }
           @keyframes panelFadeIn { from { opacity: 0.45; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
           .active-cert-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
-          .active-cert-kicker { display: inline-flex; align-items: center; gap: 6px; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: var(--cert-accent); margin-bottom: 4px; }
           .active-cert-title { margin: 0; font-family: 'Sora', sans-serif; font-size: 24px; }
-          .active-cert-badge {
-            padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-            color: var(--cert-accent);
-            background: color-mix(in srgb, var(--cert-accent) 14%, transparent);
-            border: 1px solid color-mix(in srgb, var(--cert-accent) 42%, transparent);
-          }
           .active-cert-chips { display: flex; flex-wrap: wrap; gap: 10px; }
           .active-cert-chip {
             display: inline-flex; align-items: center; gap: 8px;
