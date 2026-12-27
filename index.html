@@ -3032,7 +3032,18 @@
           .exp-bullets { margin: 16px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: rgba(241,245,249,0.88); }
 
           /* CONTACT */
-          .contact-card { position: relative; overflow: hidden; padding: 60px 28px; text-align: center; }
+          .contact-card {
+            position: relative;
+            overflow: hidden;
+            padding: 60px 28px;
+            text-align: center;
+            border: 1px solid transparent !important;
+            background-image:
+              linear-gradient(rgba(10, 10, 18, 0.55), rgba(10, 10, 18, 0.55)),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(167, 139, 250, 0.2), rgba(125, 211, 252, 0.28)) !important;
+            background-origin: border-box !important;
+            background-clip: padding-box, border-box !important;
+          }
           .contact-logo-grid { position: relative; z-index: 2; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }
           .contact-flip-card { width: 88px; height: 84px; perspective: 1000px; transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
           .contact-flip-card.is-bouncing { animation: contactCosmicBounce 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--bounce-delay, 0s) infinite; }
@@ -3084,6 +3095,24 @@
               drop-shadow(0 0 18px rgba(255,255,255,0.82));
             transform: scale(1.06);
           }
+          /* Holographic Pearl hover per ikon */
+.contact-flip-card.is-gmail:hover .contact-front.liquid-glass-box {
+  background: rgba(167, 139, 250, 0.2) !important;
+  border-color: rgba(196, 181, 253, 0.7) !important;
+  box-shadow: 0 0 24px rgba(167, 139, 250, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+}
+
+.contact-flip-card:nth-child(2):hover .contact-front.liquid-glass-box {
+  background: rgba(125, 211, 252, 0.2) !important;
+  border-color: rgba(125, 211, 252, 0.75) !important;
+  box-shadow: 0 0 24px rgba(125, 211, 252, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+}
+
+.contact-flip-card:nth-child(3):hover .contact-front.liquid-glass-box {
+  background: rgba(129, 140, 248, 0.2) !important;
+  border-color: rgba(165, 180, 252, 0.75) !important;
+  box-shadow: 0 0 24px rgba(129, 140, 248, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+}
           .contact-back .contact-landing-link {
             color: #ffffff !important;
           }
