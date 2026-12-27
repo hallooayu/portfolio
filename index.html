@@ -558,6 +558,7 @@
         >
           <div
             ref={cardRef}
+            
             className={`holo-cert-card ${tilt.hovering ? "is-tilting" : ""}`}
             style={{
               "--rx": `${tilt.rx}deg`,
@@ -1656,7 +1657,6 @@
           <div className="lanyard-anchor-slot">
             <div className="hero-orbit-halo" aria-hidden="true" />
           </div>
-          <span className="lanyard-hint">Drag to twist &amp; swing · Click to flip</span>
           <div ref={containerRef} className="lanyard-viewport">
             <div className="lanyard">
               {!fallback2D ? (
