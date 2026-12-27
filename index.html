@@ -272,10 +272,11 @@
     ];
 
     const CONTACT_ITEMS = [
-      { id: "gmail", label: "Gmail", Logo: GmailLogo, href: "mailto:halloo.ayu@gmail.com", display: "halloo.ayu@gmail.com", color: "#FFFFFF" },
-      { id: "linkedin", label: "LinkedIn", Logo: LinkedInLogo, href: "https://www.linkedin.com/in/ayunada/", display: "linkedin.com/in/ayunada", color: "#FFFFFF" },
-      { id: "github", label: "GitHub", Logo: GitHubLogo, href: "https://github.com/hallooayu", display: "github.com/hallooayu", color: "#FFFFFF" }
-    ];
+  { id: "gmail", label: "Gmail", Logo: GmailLogo, href: "mailto:halloo.ayu@gmail.com", display: "halloo.ayu@gmail.com", color: "#EF4444" },
+  { id: "linkedin", label: "LinkedIn", Logo: LinkedInLogo, href: "https://www.linkedin.com/in/ayunada/", display: "linkedin.com/in/ayunada", color: "#38BDF8" },
+  { id: "github", label: "GitHub", Logo: GitHubLogo, href: "https://github.com/hallooayu", display: "github.com/hallooayu", color: "#000000" }
+];
+    
     const NAV_LINKS = [
       { id: "top", label: "Home" },
       { id: "projects", label: "Projects" },
@@ -3113,12 +3114,39 @@
   border-color: rgba(165, 180, 252, 0.75) !important;
   box-shadow: 0 0 24px rgba(129, 140, 248, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
 }
-          .contact-back .contact-landing-link {
-            color: #ffffff !important;
-          }
-          .contact-back .contact-landing-link svg {
-            stroke: #ffffff;
-          }
+          /* Warna tulisan per kartu saat dibalik */
+.contact-flip-card.is-gmail .contact-landing-label,
+.contact-flip-card.is-gmail .contact-landing-link {
+  color: #F87171 !important; /* Merah */
+}
+.contact-flip-card.is-gmail .contact-landing-link svg {
+  stroke: #F87171;
+}
+
+.contact-flip-card:nth-child(2) .contact-landing-label,
+.contact-flip-card:nth-child(2) .contact-landing-link {
+  color: #38BDF8 !important; /* Biru */
+}
+.contact-flip-card:nth-child(2) .contact-landing-link svg {
+  stroke: #38BDF8;
+}
+
+/* GitHub: latar kaca terang supaya tulisan hitam terbaca */
+.contact-flip-card:nth-child(3) .contact-back.liquid-glass-box {
+  background: rgba(255, 255, 255, 0.88) !important;
+}
+.contact-flip-card:nth-child(3) .contact-landing-label,
+.contact-flip-card:nth-child(3) .contact-landing-link {
+  color: #000000 !important; /* Hitam */
+}
+.contact-flip-card:nth-child(3) .contact-landing-link svg {
+  stroke: #000000;
+}
+.contact-flip-card:nth-child(3) .contact-close-flip {
+  color: #000000;
+  border-color: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.08);
+}
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Sora', sans-serif; font-size: 13px; color: #fff; }
           .contact-landing-url { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
