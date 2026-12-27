@@ -19,6 +19,7 @@
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 
   <style>
     body {
@@ -112,6 +113,98 @@
     );
 
     /* =========================================================================
+       INTERACTION HELPERS (LIGHTWEIGHT)
+    ========================================================================= */
+    const handleSpotlightMove = (e) => {
+      const el = e.currentTarget;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+      el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    };
+
+    function Reveal({ children, className = "", delay = 0, style = {} }) {
+      const ref = useRef(null);
+      const [shown, setShown] = useState(false);
+
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) {
+          setShown(true);
+          return;
+        }
+        const obs = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setShown(true);
+              obs.disconnect();
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+      }, []);
+
+      return (
+        <div
+          ref={ref}
+          className={`reveal-block ${shown ? "is-visible" : ""} ${className}`}
+          style={{ "--reveal-delay": `${delay}ms`, ...style }}
+        >
+          {children}
+        </div>
+      );
+    }
+
+    function AnimatedMetric({ metric }) {
+      const ref = useRef(null);
+      const [val, setVal] = useState(metric.value);
+      const startedRef = useRef(false);
+
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) {
+          setVal(metric.value);
+          return;
+        }
+        setVal(0);
+        const obs = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting || startedRef.current) return;
+            startedRef.current = true;
+            const duration = 900;
+            const start = performance.now();
+            const tick = (now) => {
+              const p = Math.min(1, (now - start) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              setVal(metric.value * eased);
+              if (p < 1) requestAnimationFrame(tick);
+              else setVal(metric.value);
+            };
+            requestAnimationFrame(tick);
+            obs.disconnect();
+          },
+          { threshold: 0.35 }
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+      }, [metric.value]);
+
+      return (
+        <span ref={ref} className="card-metric liquid-glass-sub">
+          {metric.prefix}
+          {val.toLocaleString("en-US", {
+            minimumFractionDigits: metric.decimals,
+            maximumFractionDigits: metric.decimals
+          })}
+          {metric.suffix}
+        </span>
+      );
+    }
+
+    /* =========================================================================
        DATA
     ========================================================================= */
     const IMG_PROFILE = "assets/profile.jpg";
@@ -179,9 +272,9 @@
     ];
 
     const CONTACT_ITEMS = [
-      { id: "gmail", label: "Gmail", Logo: GmailLogo, href: "mailto:halloo.ayu@gmail.com", display: "halloo.ayu@gmail.com", color: "#F8FAFC" }, // ganti ke "#38BDF8" jika mau biru
-      { id: "linkedin", label: "LinkedIn", Logo: LinkedInLogo, href: "https://www.linkedin.com/in/ayunada/", display: "linkedin.com/in/ayunada", color: "#38BDF8" },
-      { id: "github", label: "GitHub", Logo: GitHubLogo, href: "https://github.com/hallooayu", display: "github.com/hallooayu", color: "#E2E8F0" }
+      { id: "gmail", label: "Gmail", Logo: GmailLogo, href: "mailto:halloo.ayu@gmail.com", display: "halloo.ayu@gmail.com", color: "#FFFFFF" },
+      { id: "linkedin", label: "LinkedIn", Logo: LinkedInLogo, href: "https://www.linkedin.com/in/ayunada/", display: "linkedin.com/in/ayunada", color: "#FFFFFF" },
+      { id: "github", label: "GitHub", Logo: GitHubLogo, href: "https://github.com/hallooayu", display: "github.com/hallooayu", color: "#FFFFFF" }
     ];
     const NAV_LINKS = [
       { id: "top", label: "Home" },
@@ -767,199 +860,866 @@
     }
 
     /* =========================================================================
-       ELASTIC BLACK FABRIC LANYARD ID CARD
+       INTERACTIVE 3D THREE.JS LANYARD (TWISTABLE STRAP + METALLIC HARDWARE)
     ========================================================================= */
     function ElasticFabricLanyardCard({ photoSrc }) {
-      const REST = 125;
-      const anchorRef = useRef(null);
-      const elasticRef = useRef(null);
-      const bandRef = useRef(null);
-      const edgeRef = useRef(null);
-      const dropRef = useRef(0);
-      const stateRef = useRef({ x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, dragging: false, idle: true, moved: 0 });
-      const [dragging, setDragging] = useState(false);
-      const [flipped, setFlipped] = useState(false);
-      const [imgError, setImgError] = useState(false);
-
-      const draw = useCallback(() => {
-        const s = stateRef.current;
-        if (!elasticRef.current || !bandRef.current) return;
-        elasticRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) rotate(${s.r}rad)`;
-        const top = -dropRef.current;
-        const endY = REST + s.y;
-        const len = endY - top;
-        const bend = Math.min(140, len * 0.3);
-        const d = `M ${s.x} ${endY + 2} C ${s.x + Math.sin(s.r) * bend} ${endY - Math.cos(s.r) * bend}, ${-s.vx * 0.04} ${top + len * 0.5}, 0 ${top}`;
-        bandRef.current.setAttribute("d", d);
-        edgeRef.current.setAttribute("d", d);
-      }, []);
+      const containerRef = useRef(null);
+      const canvasRef = useRef(null);
+      const [fallback2D, setFallback2D] = useState(false);
 
       useEffect(() => {
-        const s = stateRef.current;
-        const measure = () => {
-          if (!anchorRef.current) return;
-          const top = anchorRef.current.getBoundingClientRect().top + window.scrollY;
-          dropRef.current = Math.max(0, Math.ceil(top)) + 20;
-          draw();
-        };
-        measure();
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          Object.assign(s, { x: 200, y: -340, r: -0.6, idle: false });
-          draw();
+        const container = containerRef.current;
+        const canvas = canvasRef.current;
+        if (!container || !canvas || !window.THREE) {
+          setFallback2D(true);
+          return;
         }
-        const ro = new ResizeObserver(measure);
-        ro.observe(document.body);
+        const THREE = window.THREE;
 
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+            powerPreference: "high-performance"
+          });
+        } catch (err) {
+          setFallback2D(true);
+          return;
+        }
+
+        const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
+        camera.position.set(0, 0.85, 8.1);
+
+        // --- Studio Environment Map for crisp chrome & glossy acrylic reflections ---
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envCanvas = document.createElement("canvas");
+        envCanvas.width = 512;
+        envCanvas.height = 256;
+        const ectx = envCanvas.getContext("2d");
+        ectx.fillStyle = "#080b14";
+        ectx.fillRect(0, 0, 512, 256);
+        const addSoftbox = (x, y, w, h, color) => {
+          const g = ectx.createLinearGradient(x, y, x + w, y + h);
+          g.addColorStop(0, "rgba(255,255,255,0)");
+          g.addColorStop(0.5, color);
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          ectx.fillStyle = g;
+          ectx.fillRect(x, y, w, h);
+        };
+        addSoftbox(40, 0, 90, 256, "rgba(255,255,255,0.95)");
+        addSoftbox(210, 0, 120, 200, "rgba(186,230,253,0.92)");
+        addSoftbox(380, 10, 85, 240, "rgba(221,214,254,0.82)");
+        const envTex = new THREE.CanvasTexture(envCanvas);
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        const envRT = pmrem.fromEquirectangular(envTex);
+        scene.environment = envRT.texture;
+        envTex.dispose();
+        pmrem.dispose();
+
+        // --- Studio Lights ---
+        const ambient = new THREE.AmbientLight(0xdbeafe, 0.55);
+        scene.add(ambient);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(3.5, 4.8, 5.5);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.45);
+        rimLight.position.set(-4.5, 2.5, 2.2);
+        scene.add(rimLight);
+        const backLight = new THREE.DirectionalLight(0xc084fc, 1.15);
+        backLight.position.set(2.5, -1.8, -4.5);
+        scene.add(backLight);
+
+        // --- Helpers for Rounded Rect Shapes ---
+        const makeRoundedRectShape = (w, h, r) => {
+          const s = new THREE.Shape();
+          const x = -w / 2, y = -h / 2;
+          s.moveTo(x + r, y);
+          s.lineTo(x + w - r, y);
+          s.quadraticCurveTo(x + w, y, x + w, y + r);
+          s.lineTo(x + w, y + h - r);
+          s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          s.lineTo(x + r, y + h);
+          s.quadraticCurveTo(x, y + h, x, y + h - r);
+          s.lineTo(x, y + r);
+          s.quadraticCurveTo(x, y, x + r, y);
+          return s;
+        };
+
+        const addSlotHole = (shape, slotW, slotH, slotY) => {
+          const hole = new THREE.Path();
+          const r = slotH / 2;
+          const x = -slotW / 2, y = slotY - r;
+          hole.moveTo(x + r, y);
+          hole.lineTo(x + slotW - r, y);
+          hole.quadraticCurveTo(x + slotW, y, x + slotW, y + r);
+          hole.lineTo(x + slotW, y + slotH - r);
+          hole.quadraticCurveTo(x + slotW, y + slotH, x + slotW - r, y + slotH);
+          hole.lineTo(x + r, y + slotH);
+          hole.quadraticCurveTo(x, y + slotH, x, y + slotH - r);
+          hole.lineTo(x, y + r);
+          hole.quadraticCurveTo(x, y, x + r, y);
+          shape.holes.push(hole);
+        };
+
+        // --- Woven Fabric Strap Texture ("AYU NADIA IRAWAN") ---
+        const makeStrapTexture = () => {
+          const c = document.createElement("canvas");
+          c.width = 256;
+          c.height = 1024;
+          const g = c.getContext("2d");
+          // Deep matte woven fabric base
+          g.fillStyle = "#101219";
+          g.fillRect(0, 0, c.width, c.height);
+          // Fine twill weave pattern
+          g.strokeStyle = "rgba(255,255,255,0.065)";
+          g.lineWidth = 2;
+          for (let y = -256; y < 1280; y += 8) {
+            g.beginPath();
+            g.moveTo(0, y);
+            g.lineTo(256, y + 64);
+            g.stroke();
+          }
+          g.strokeStyle = "rgba(0,0,0,0.28)";
+          for (let y = -256; y < 1280; y += 8) {
+            g.beginPath();
+            g.moveTo(0, y + 4);
+            g.lineTo(256, y + 68);
+            g.stroke();
+          }
+          // Edge stitching
+          g.strokeStyle = "rgba(224,242,254,0.34)";
+          g.lineWidth = 3;
+          g.setLineDash([12, 10]);
+          g.beginPath();
+          g.moveTo(18, 0); g.lineTo(18, 1024);
+          g.moveTo(238, 0); g.lineTo(238, 1024);
+          g.stroke();
+          g.setLineDash([]);
+
+          // Vertical crisp brand text
+          g.save();
+          g.translate(128, 512);
+          g.rotate(-Math.PI / 2);
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.font = "800 38px Sora, sans-serif";
+          g.fillStyle = "rgba(241,245,249,0.92)";
+          g.fillText("AYU NADIA IRAWAN   •   AYU NADIA IRAWAN", 0, 0);
+          g.restore();
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(1, 1.35);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+          return tex;
+        };
+
+        const makeStrapBump = () => {
+          const c = document.createElement("canvas");
+          c.width = 128;
+          c.height = 128;
+          const g = c.getContext("2d");
+          g.fillStyle = "#808080";
+          g.fillRect(0, 0, 128, 128);
+          for (let y = 0; y < 128; y += 4) {
+            for (let x = 0; x < 128; x += 4) {
+              const v = ((x + y) % 8 === 0) ? 168 : 96;
+              g.fillStyle = `rgb(${v},${v},${v})`;
+              g.fillRect(x, y, 3, 3);
+            }
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(3, 18);
+          return tex;
+        };
+
+        // --- Front Card Texture (Loads assets/profile.jpg or crisp fallback) ---
+        const drawCardFallback = (g, w, h) => {
+          const bg = g.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, "#1d1a3b");
+          bg.addColorStop(0.55, "#0d1326");
+          bg.addColorStop(1, "#070912");
+          g.fillStyle = bg;
+          g.fillRect(0, 0, w, h);
+          const glow = g.createRadialGradient(w * 0.5, h * 0.36, 20, w * 0.5, h * 0.36, 360);
+          glow.addColorStop(0, "rgba(103,232,249,0.28)");
+          glow.addColorStop(0.5, "rgba(168,85,247,0.14)");
+          glow.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = glow;
+          g.fillRect(0, 0, w, h);
+
+          g.strokeStyle = "rgba(165,243,252,0.45)";
+          g.lineWidth = 4;
+          g.beginPath();
+          g.arc(w / 2, h * 0.42, 130, 0, Math.PI * 2);
+          g.stroke();
+
+          g.fillStyle = "#e0f2fe";
+          g.font = "800 92px Sora, sans-serif";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillText("AN", w / 2, h * 0.42);
+
+          g.fillStyle = "#f8fafc";
+          g.font = "800 44px Sora, sans-serif";
+          g.fillText("Ayu Nadia Irawan", w / 2, h * 0.68);
+          g.fillStyle = "rgba(165,243,252,0.9)";
+          g.font = "600 24px Manrope, sans-serif";
+          g.fillText("DATA & AI PORTFOLIO", w / 2, h * 0.74);
+        };
+
+        const frontCanvas = document.createElement("canvas");
+        frontCanvas.width = 720;
+        frontCanvas.height = 1020;
+        const fctx = frontCanvas.getContext("2d");
+        drawCardFallback(fctx, frontCanvas.width, frontCanvas.height);
+        const frontTex = new THREE.CanvasTexture(frontCanvas);
+        frontTex.colorSpace = THREE.SRGBColorSpace;
+        frontTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+        if (photoSrc) {
+          const img = new Image();
+          img.onload = () => {
+            const cw = frontCanvas.width, ch = frontCanvas.height;
+            const imgAspect = img.naturalWidth / img.naturalHeight;
+            const cardAspect = cw / ch;
+            let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+            if (imgAspect > cardAspect) {
+              sw = sh * cardAspect;
+              sx = (img.naturalWidth - sw) / 2;
+            } else {
+              sh = sw / cardAspect;
+              sy = Math.max(0, (img.naturalHeight - sh) * 0.14);
+            }
+            fctx.clearRect(0, 0, cw, ch);
+            fctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+            // Subtle bottom vignette for crisp framing
+            const vg = fctx.createLinearGradient(0, ch * 0.72, 0, ch);
+            vg.addColorStop(0, "rgba(0,0,0,0)");
+            vg.addColorStop(1, "rgba(5,8,18,0.45)");
+            fctx.fillStyle = vg;
+            fctx.fillRect(0, 0, cw, ch);
+            frontTex.needsUpdate = true;
+          };
+          img.src = photoSrc;
+        }
+
+        // --- Back Card Texture (Profile Info) ---
+        const backCanvas = document.createElement("canvas");
+        backCanvas.width = 720;
+        backCanvas.height = 1020;
+        const bctx = backCanvas.getContext("2d");
+        const bbg = bctx.createLinearGradient(0, 0, 720, 1020);
+        bbg.addColorStop(0, "#19123a");
+        bbg.addColorStop(0.6, "#0b0e1f");
+        bbg.addColorStop(1, "#05070e");
+        bctx.fillStyle = bbg;
+        bctx.fillRect(0, 0, 720, 1020);
+
+        // Top glossy accent glow
+        const bGlow = bctx.createRadialGradient(560, 120, 20, 560, 120, 420);
+        bGlow.addColorStop(0, "rgba(103,232,249,0.22)");
+        bGlow.addColorStop(1, "rgba(0,0,0,0)");
+        bctx.fillStyle = bGlow;
+        bctx.fillRect(0, 0, 720, 1020);
+
+        // Badge
+        bctx.fillStyle = "#67e8f9";
+        bctx.beginPath();
+        bctx.roundRect(62, 130, 152, 46, 12);
+        bctx.fill();
+        bctx.fillStyle = "#060814";
+        bctx.font = "800 22px Sora, sans-serif";
+        bctx.fillText("PROFILE", 86, 161);
+
+        // Name & Role
+        bctx.fillStyle = "#ffffff";
+        bctx.font = "800 56px Sora, sans-serif";
+        bctx.fillText("Ayu Nadia", 62, 260);
+        bctx.fillText("Irawan", 62, 324);
+        bctx.fillStyle = "#a5f3fc";
+        bctx.font = "700 27px Manrope, sans-serif";
+        bctx.fillText("Data Analyst & AI/ML Enthusiast", 62, 378);
+
+        // Divider
+        const divG = bctx.createLinearGradient(62, 0, 640, 0);
+        divG.addColorStop(0, "rgba(196,181,253,0.65)");
+        divG.addColorStop(1, "rgba(196,181,253,0)");
+        bctx.fillStyle = divG;
+        bctx.fillRect(62, 422, 578, 3);
+
+        // Details
+        const rows = [
+          ["EDUCATION", "D4 International Marketing Management\nPoliteknik Tempo"],
+          ["CERTIFICATION", "BNSP Certified:\nData Analyst & Digital Marketing"],
+          ["LOCATION", "South Tangerang, Indonesia"],
+          ["EMAIL", "halloo.ayu@gmail.com"]
+        ];
+        let ry = 486;
+        rows.forEach(([label, value]) => {
+          bctx.fillStyle = "#c4b5fd";
+          bctx.font = "800 18px Sora, sans-serif";
+          bctx.fillText(label, 62, ry);
+          bctx.fillStyle = "rgba(241,245,249,0.92)";
+          bctx.font = "600 26px Manrope, sans-serif";
+          const lines = value.split("\n");
+          lines.forEach((ln, li) => {
+            bctx.fillText(ln, 62, ry + 36 + li * 34);
+          });
+          ry += 78 + (lines.length - 1) * 34 + 26;
+        });
+
+        // Bottom hint
+        bctx.fillStyle = "rgba(224,242,254,0.65)";
+        bctx.font = "600 22px Manrope, sans-serif";
+        bctx.textAlign = "center";
+  
+
+        const backTex = new THREE.CanvasTexture(backCanvas);
+        backTex.colorSpace = THREE.SRGBColorSpace;
+        backTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+        // --- Dynamic 3D Twisting Ribbon Strap ---
+        const STRAP_SEGS = 28;
+        const STRAP_WIDTH = 0.34;
+        const strapGeo = new THREE.BufferGeometry();
+        const strapPositions = new Float32Array((STRAP_SEGS + 1) * 2 * 3);
+        const strapUVs = new Float32Array((STRAP_SEGS + 1) * 2 * 2);
+        const strapIndices = [];
+        for (let i = 0; i <= STRAP_SEGS; i++) {
+          const v = i / STRAP_SEGS;
+          strapUVs[i * 4 + 0] = 0;
+          strapUVs[i * 4 + 1] = v;
+          strapUVs[i * 4 + 2] = 1;
+          strapUVs[i * 4 + 3] = v;
+          if (i < STRAP_SEGS) {
+            const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+            strapIndices.push(a, c, b, b, c, d);
+          }
+        }
+        strapGeo.setAttribute("position", new THREE.BufferAttribute(strapPositions, 3));
+        strapGeo.setAttribute("uv", new THREE.BufferAttribute(strapUVs, 2));
+        strapGeo.setIndex(strapIndices);
+
+        const strapTex = makeStrapTexture();
+        const strapBump = makeStrapBump();
+        const strapMat = new THREE.MeshPhysicalMaterial({
+          map: strapTex,
+          bumpMap: strapBump,
+          bumpScale: 0.014,
+          roughness: 0.62,
+          metalness: 0.1,
+          sheen: 0.65,
+          sheenColor: new THREE.Color(0xcfe8ff),
+          sheenRoughness: 0.42,
+          side: THREE.DoubleSide
+        });
+        const strapMesh = new THREE.Mesh(strapGeo, strapMat);
+        strapMesh.frustumCulled = false;
+        scene.add(strapMesh);
+
+        // --- Card + Realistic Metallic Hardware Group ---
+        const cardGroup = new THREE.Group();
+        scene.add(cardGroup);
+
+        const CARD_W = 2.02;
+        const CARD_H = 2.86;
+        const CARD_D = 0.055;
+
+        // Beveled outer acrylic/PVC sleeve frame with real punched lanyard slot
+        const outerShape = makeRoundedRectShape(CARD_W, CARD_H, 0.14);
+        addSlotHole(outerShape, 0.46, 0.09, CARD_H / 2 - 0.19);
+        const frameGeo = new THREE.ExtrudeGeometry(outerShape, {
+          depth: CARD_D,
+          bevelEnabled: true,
+          bevelThickness: 0.018,
+          bevelSize: 0.018,
+          bevelSegments: 4
+        });
+        frameGeo.translate(0, 0, -CARD_D / 2);
+        const frameMat = new THREE.MeshPhysicalMaterial({
+          color: 0x161922,
+          metalness: 0.32,
+          roughness: 0.22,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          envMapIntensity: 1.25
+        });
+        const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+        cardGroup.add(frameMesh);
+
+        // Glossy front & back rounded photo planes
+        const innerW = CARD_W - 0.14;
+        const innerH = CARD_H - 0.36;
+        const faceShape = makeRoundedRectShape(innerW, innerH, 0.09);
+        const faceGeo = new THREE.ShapeGeometry(faceShape, 12);
+        // Normalize UVs to 0..1
+        const uvAttr = faceGeo.attributes.uv;
+        for (let i = 0; i < uvAttr.count; i++) {
+          uvAttr.setXY(i, (uvAttr.getX(i) + innerW / 2) / innerW, (uvAttr.getY(i) + innerH / 2) / innerH);
+        }
+        uvAttr.needsUpdate = true;
+
+        const frontMat = new THREE.MeshPhysicalMaterial({
+          map: frontTex,
+          roughness: 0.16,
+          metalness: 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.045,
+          reflectivity: 0.95,
+          envMapIntensity: 1.2
+        });
+        const frontMesh = new THREE.Mesh(faceGeo, frontMat);
+        frontMesh.position.set(0, -0.09, CARD_D / 2 + 0.02);
+        cardGroup.add(frontMesh);
+
+        const backMat = new THREE.MeshPhysicalMaterial({
+          map: backTex,
+          roughness: 0.18,
+          metalness: 0.08,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.055,
+          envMapIntensity: 1.15
+        });
+        const backMesh = new THREE.Mesh(faceGeo, backMat);
+        backMesh.position.set(0, -0.09, -(CARD_D / 2 + 0.02));
+        backMesh.rotation.y = Math.PI;
+        cardGroup.add(backMesh);
+
+        // --- Realistic Brushed Chrome Hardware ---
+        const chromeMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe6edf5,
+          metalness: 0.96,
+          roughness: 0.14,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.08,
+          envMapIntensity: 1.8
+        });
+        const darkChromeMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b,
+          metalness: 0.9,
+          roughness: 0.28,
+          envMapIntensity: 1.4
+        });
+
+        const SLOT_Y = CARD_H / 2 - 0.19;
+        const hardware = new THREE.Group();
+        hardware.position.set(0, SLOT_Y, 0);
+        cardGroup.add(hardware);
+
+        // Metal loop/ring passing front-to-back RIGHT THROUGH the punched lanyard slot
+        const hookGeo = new THREE.TorusGeometry(0.115, 0.025, 16, 36);
+        const hookMesh = new THREE.Mesh(hookGeo, chromeMat);
+        hookMesh.rotation.y = Math.PI / 2;
+        hookMesh.position.set(0, 0.10, 0);
+        hardware.add(hookMesh);
+
+        // Small front spring gate detail on the clasp loop
+        const gatePin = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.095, 12), darkChromeMat);
+        gatePin.rotation.x = 0.25;
+        gatePin.position.set(0, 0.145, 0.095);
+        hardware.add(gatePin);
+
+        // Clasp body cylinder sitting cleanly atop the loop
+        const claspBody = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.064, 0.16, 22), chromeMat);
+        claspBody.position.set(0, 0.28, 0);
+        hardware.add(claspBody);
+
+        // Swivel ring collar
+        const swivelCollar = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.02, 14, 28), darkChromeMat);
+        swivelCollar.rotation.x = Math.PI / 2;
+        swivelCollar.position.set(0, 0.365, 0);
+        hardware.add(swivelCollar);
+
+        // Upper D-Ring connecting strap clamp to swivel collar
+        const dRing = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.022, 14, 32), chromeMat);
+        dRing.position.set(0, 0.45, 0);
+        hardware.add(dRing);
+
+        // Wide Brushed-Steel Crimp Clamp hugging the strap bottom
+        const clampGeo = new THREE.BoxGeometry(0.41, 0.21, 0.115);
+        const clampMesh = new THREE.Mesh(clampGeo, chromeMat);
+        clampMesh.position.set(0, 0.59, 0);
+        hardware.add(clampMesh);
+
+        // Subtle machined horizontal grooves on crimp clamp
+        const grooveMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.35 });
+        [-0.05, 0, 0.05].forEach((gy) => {
+          const groove = new THREE.Mesh(new THREE.BoxGeometry(0.416, 0.014, 0.12), grooveMat);
+          groove.position.set(0, 0.59 + gy, 0);
+          hardware.add(groove);
+        });
+
+        // Side end-caps/rivets on crimp clamp
+        [-0.205, 0.205].forEach((gx) => {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 16), darkChromeMat);
+          cap.rotation.x = Math.PI / 2;
+          cap.position.set(gx, 0.59, 0);
+          hardware.add(cap);
+        });
+
+        // --- Physics State (Dynamic restX aligned to slot inside full-hero canvas) ---
+        const state = {
+          restX: 0,
+          restY: 0,
+          anchorX: 0,
+          anchorY: 5.5,
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          rz: 0,
+          vrz: 0,
+          ry: 0,
+          vry: 0,
+          rx: 0,
+          vrx: 0,
+          flipTarget: 0,
+          dragging: false,
+          pointerId: null,
+          sx: 0,
+          sy: 0,
+          ox: 0,
+          oy: 0,
+          moved: 0,
+          downTime: 0,
+          lastT: performance.now(),
+          hoverX: 0,
+          hoverY: 0,
+          initialized: false
+        };
+
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+        const hitTargets = [frameMesh, frontMesh, backMesh, clampMesh, hookMesh, dRing, claspBody];
+
+        const syncAnchorToSlot = () => {
+          const heroEl = container.closest(".hero") || container;
+          const slotEl = heroEl.querySelector(".lanyard-anchor-slot");
+          const vRect = container.getBoundingClientRect();
+          const w = Math.max(1, Math.floor(vRect.width));
+          const h = Math.max(1, Math.floor(vRect.height));
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.position.set(0, 0, 8.2);
+          camera.updateProjectionMatrix();
+
+          const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+          const halfW = halfH * camera.aspect;
+
+          const isDesktop = window.innerWidth > 960;
+          if (slotEl) {
+            const sRect = slotEl.getBoundingClientRect();
+            const relCx = ((sRect.left + sRect.width / 2) - vRect.left) / w;
+            const relCy = ((sRect.top + sRect.height * (isDesktop ? 0.62 : 0.64)) - vRect.top) / h;
+            state.restX = isDesktop ? (relCx - 0.5) * 2 * halfW : 0;
+            state.restY = -(relCy - 0.5) * 2 * halfH;
+            state.anchorX = state.restX;
+          } else {
+            state.restX = 0;
+            state.restY = -0.35;
+            state.anchorX = 0;
+          }
+          // Anchor strictly above top edge (y=0) of hero so strap ALWAYS touches the top screen edge
+          state.anchorY = halfH + 0.8;
+
+          if (!state.initialized) {
+            state.x = isReduced ? state.restX : state.restX + 0.7;
+            state.y = isReduced ? state.restY : state.restY + 0.2;
+            state.initialized = true;
+          }
+        };
+
+        // --- Rebuild Twisted 3D Ribbon Geometry ---
+        const updateRibbon = () => {
+          const topX = state.anchorX;
+          const topY = state.anchorY;
+          const topZ = -0.05;
+          const attachLocal = new THREE.Vector3(0, SLOT_Y + 0.65, 0);
+          attachLocal.applyQuaternion(cardGroup.quaternion);
+          const endX = cardGroup.position.x + attachLocal.x;
+          const endY = cardGroup.position.y + attachLocal.y;
+          const endZ = cardGroup.position.z + attachLocal.z;
+
+          const ctrlX = (topX + endX) * 0.5 - state.vx * 0.085;
+          const ctrlY = (topY + endY) * 0.5 - 0.1;
+          const ctrlZ = (topZ + endZ) * 0.5 + 0.18;
+
+          const totalTwist = state.ry;
+          const posAttr = strapGeo.attributes.position;
+
+          for (let i = 0; i <= STRAP_SEGS; i++) {
+            const t = i / STRAP_SEGS;
+            const mt = 1 - t;
+            const cx = mt * mt * topX + 2 * mt * t * ctrlX + t * t * endX;
+            const cy = mt * mt * topY + 2 * mt * t * ctrlY + t * t * endY;
+            const cz = mt * mt * topZ + 2 * mt * t * ctrlZ + t * t * endZ;
+
+            const twist = totalTwist * (t * t * (3 - 2 * t));
+            const halfW = STRAP_WIDTH * 0.5;
+            const dx = Math.cos(twist) * halfW;
+            const dz = -Math.sin(twist) * halfW;
+
+            posAttr.setXYZ(i * 2, cx - dx, cy, cz - dz);
+            posAttr.setXYZ(i * 2 + 1, cx + dx, cy, cz + dz);
+          }
+          posAttr.needsUpdate = true;
+          strapGeo.computeVertexNormals();
+        };
+
+        syncAnchorToSlot();
+        const ro = new ResizeObserver(syncAnchorToSlot);
+        ro.observe(container);
+        window.addEventListener("resize", syncAnchorToSlot, { passive: true });
+
+        const isPointOnLanyard = (clientX, clientY) => {
+          const rect = canvas.getBoundingClientRect();
+          if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return false;
+          pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          return raycaster.intersectObjects(hitTargets, false).length > 0;
+        };
+
+        const onPointerDown = (e) => {
+          if (e.target.closest("button, a, nav")) return;
+          if (!isPointOnLanyard(e.clientX, e.clientY)) return;
+          state.dragging = true;
+          state.pointerId = e.pointerId;
+          state.sx = e.clientX;
+          state.sy = e.clientY;
+          state.ox = state.x;
+          state.oy = state.y;
+          state.moved = 0;
+          state.downTime = performance.now();
+          state.lastT = performance.now();
+          state.vx = 0;
+          state.vy = 0;
+          document.body.style.cursor = "grabbing";
+        };
+
+        const onPointerMove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          state.hoverX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+          state.hoverY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+          if (!state.dragging) {
+            if (!e.target.closest("button, a, nav") && isPointOnLanyard(e.clientX, e.clientY)) {
+              document.body.style.cursor = "grab";
+            } else if (document.body.style.cursor === "grab") {
+              document.body.style.cursor = "";
+            }
+            return;
+          }
+          if (state.pointerId !== e.pointerId) return;
+          const dxPx = e.clientX - state.sx;
+          const dyPx = e.clientY - state.sy;
+          const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+          const halfW = halfH * camera.aspect;
+          const pxToWorld = (2 * halfH) / Math.max(1, rect.height);
+          const maxX = halfW - CARD_W * 0.42;
+          const minY = -halfH + CARD_H * 0.38;
+          const maxY = Math.min(state.restY + 0.45, halfH - CARD_H * 0.72);
+          const nx = Math.max(-maxX, Math.min(maxX, state.ox + dxPx * pxToWorld));
+          const ny = Math.max(minY, Math.min(maxY, state.oy - dyPx * pxToWorld));
+          const now = performance.now();
+          const dt = Math.max(0.008, (now - state.lastT) / 1000);
+          state.vx = (nx - state.x) / dt;
+          state.vy = (ny - state.y) / dt;
+          state.vry += state.vx * 0.42;
+          state.x = nx;
+          state.y = ny;
+          state.lastT = now;
+          state.moved = Math.max(state.moved, Math.hypot(dxPx, dyPx));
+        };
+
+        const onPointerUp = (e) => {
+          if (!state.dragging || state.pointerId !== e.pointerId) return;
+          state.dragging = false;
+          document.body.style.cursor = "";
+          if (performance.now() - state.lastT > 90) {
+            state.vx = 0;
+            state.vy = 0;
+          }
+          if (state.moved < 9 && performance.now() - state.downTime < 350) {
+            state.flipTarget = state.flipTarget === 0 ? Math.PI : 0;
+            state.vry += (state.flipTarget === Math.PI ? 7.5 : -7.5);
+            state.vy += 1.4;
+          }
+        };
+
+        window.addEventListener("pointerdown", onPointerDown);
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+
+        // --- Animation Loop ---
         let raf;
         let last = performance.now();
-        const step = (now) => {
-          let dt = Math.min((now - last) / 1000, 0.032);
+        const startT = last;
+        const animate = (now) => {
+          const dt = Math.min((now - last) / 1000, 0.032);
           last = now;
-          if (!s.idle) {
-            const h = dt / 4;
-            for (let i = 0; i < 4; i++) {
-              if (!s.dragging) {
-                s.vx += (-30 * s.x - 1.1 * s.vx) * h;
-                s.vy += (-140 * s.y - 2.6 * s.vy) * h;
-                s.x += s.vx * h;
-                s.y += s.vy * h;
-              }
-              const target = -Math.atan2(s.x, 260);
-              s.vr += (70 * (target - s.r) - 2.4 * s.vr) * h;
-              s.r += s.vr * h;
+          const elapsed = (now - startT) / 1000;
+
+          const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+          const halfW = halfH * camera.aspect;
+          const maxX = halfW - CARD_W * 0.42;
+
+          const sub = 3;
+          const h = dt / sub;
+          for (let i = 0; i < sub; i++) {
+            if (!state.dragging) {
+              const idleX = isReduced ? 0 : Math.sin(elapsed * 0.9) * 0.055;
+              state.vx += (-18 * (state.x - (state.restX + idleX)) - 2.6 * state.vx) * h;
+              state.vy += (-28 * (state.y - state.restY) - 3.6 * state.vy) * h;
+              state.x += state.vx * h;
+              state.y += state.vy * h;
+              if (state.x > maxX) { state.x = maxX; state.vx *= -0.35; }
+              else if (state.x < -maxX) { state.x = -maxX; state.vx *= -0.35; }
             }
-            if (!s.dragging && Math.abs(s.x) + Math.abs(s.y) < 0.3 && Math.abs(s.vx) + Math.abs(s.vy) < 2 && Math.abs(s.r) < 0.002 && Math.abs(s.vr) < 0.01) {
-              Object.assign(s, { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, idle: true });
-            }
-            draw();
+            const swingOffset = state.x - state.anchorX;
+            const targetRz = Math.max(-0.48, Math.min(0.48, -swingOffset * 0.14 + state.vx * 0.018));
+            state.vrz += (42 * (targetRz - state.rz) - 4.2 * state.vrz) * h;
+            state.rz += state.vrz * h;
+
+            const idleTwist = isReduced ? 0 : Math.sin(elapsed * 0.55) * 0.08 + state.hoverX * 0.16;
+            const targetRy = state.flipTarget + idleTwist;
+            state.vry += (26 * (targetRy - state.ry) - 3.2 * state.vry) * h;
+            state.ry += state.vry * h;
+
+            const targetRx = Math.max(-0.26, Math.min(0.26, state.hoverY * 0.12 - state.vy * 0.025));
+            state.vrx += (28 * (targetRx - state.rx) - 4.0 * state.vrx) * h;
+            state.rx += state.vrx * h;
           }
-          raf = requestAnimationFrame(step);
+
+          cardGroup.position.set(state.x, state.y, 0);
+          cardGroup.rotation.set(state.rx, state.ry, state.rz);
+          updateRibbon();
+          renderer.render(scene, camera);
+          raf = requestAnimationFrame(animate);
         };
-        raf = requestAnimationFrame(step);
-        return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-      }, [draw]);
+        raf = requestAnimationFrame(animate);
 
-      const onPointerDown = (e) => {
-        const s = stateRef.current;
-        Object.assign(s, {
-          dragging: true, idle: false, pointerId: e.pointerId, moved: 0, downTime: performance.now(),
-          sx: e.clientX, sy: e.clientY, ox: s.x, oy: s.y, lastT: performance.now(), vx: 0, vy: 0
-        });
-        setDragging(true);
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-      };
-
-      const onPointerMove = (e) => {
-        const s = stateRef.current;
-        if (!s.dragging || s.pointerId !== e.pointerId) return;
-        const dx = e.clientX - s.sx;
-        const dy = e.clientY - s.sy;
-        const x = Math.max(-260, Math.min(260, s.ox + dx));
-        const y = Math.max(-90, Math.min(180, s.oy + dy));
-        const now = performance.now();
-        const dt = Math.max(0.008, (now - s.lastT) / 1000);
-        Object.assign(s, { vx: (x - s.x) / dt, vy: (y - s.y) / dt, x, y, lastT: now, moved: Math.max(s.moved, Math.hypot(dx, dy)) });
-      };
-
-      const onPointerUp = (e) => {
-        const s = stateRef.current;
-        if (!s.dragging || s.pointerId !== e.pointerId) return;
-        s.dragging = false;
-        setDragging(false);
-        if (performance.now() - s.lastT > 90) { s.vx = 0; s.vy = 0; }
-        s.vx = Math.max(-1400, Math.min(1400, s.vx));
-        s.vy = Math.max(-1400, Math.min(1400, s.vy));
-        if (s.moved < 9 && performance.now() - s.downTime < 340) {
-          setFlipped((f) => !f);
-          s.vy = 850;
-          s.vx = Math.random() > 0.5 ? 520 : -520;
-        }
-      };
+        return () => {
+          cancelAnimationFrame(raf);
+          ro.disconnect();
+          window.removeEventListener("resize", syncAnchorToSlot);
+          document.body.style.cursor = "";
+          window.removeEventListener("pointerdown", onPointerDown);
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", onPointerUp);
+          window.removeEventListener("pointercancel", onPointerUp);
+          strapGeo.dispose();
+          strapTex.dispose();
+          strapBump.dispose();
+          strapMat.dispose();
+          frameGeo.dispose();
+          frameMat.dispose();
+          faceGeo.dispose();
+          frontTex.dispose();
+          frontMat.dispose();
+          backTex.dispose();
+          backMat.dispose();
+          chromeMat.dispose();
+          darkChromeMat.dispose();
+          envRT.dispose();
+          renderer.dispose();
+        };
+      }, [photoSrc]);
 
       return (
-        <div ref={anchorRef} className="lanyard-anchor">
-          <div className="hero-orbit-halo" aria-hidden="true" />
-          <svg className="lanyard-band" width="1" height="1" aria-hidden="true">
-            <path ref={edgeRef} fill="none" stroke="#4a3d7a" strokeWidth="38" />
-            <path id="lanyard-path" ref={bandRef} fill="none" stroke="#090714" strokeWidth="35" />
-            <text fill="#e0f2fe" fontSize="10" fontWeight="700" letterSpacing="2.4" dy="3.5">
-              <textPath href="#lanyard-path" startOffset="22">{Array(8).fill("AYU NADIA IRAWAN").join("\u00a0\u00a0\u00a0\u2022\u00a0\u00a0\u00a0")}</textPath>
-            </text>
-          </svg>
-          <div style={{ height: REST, flex: "none" }} />
-          <div
-            ref={elasticRef}
-            className={`lanyard-elastic ${dragging ? "is-dragging" : ""}`}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-          >
-            <div className="lanyard-strap-wrap">
-              <div className="lanyard-stitch-seam" />
-              <div className="lanyard-clip-ring" />
-              <div className="lanyard-clip-body"><div className="lanyard-clip-pin" /></div>
-            </div>
+        <section className="lanyard-card-container" aria-label="Interactive 3D Lanyard">
+          <div className="lanyard-anchor-slot">
+            <div className="hero-orbit-halo" aria-hidden="true" />
+          </div>
 
-            <div className="id-card-tilt">
-              <div className={`id-card-flip ${flipped ? "is-flipped" : ""}`}>
-                <div className="id-card-face id-card-front">
-                  <div className="id-card-slot" />
-                  <div className="id-card-photo-full">
-                    {!imgError ? (
-                      <img src={photoSrc} alt="Ayu Nadia Irawan" draggable="false" onError={() => setImgError(true)} />
-                    ) : (
-                      <div className="id-card-photo-fallback">
-                        <div className="id-fallback-avatar">
-                          <Icon name="sparkles" size={38} color="#a5f3fc" />
-                        </div>
-                        <span className="id-fallback-name">Ayu Nadia Irawan</span>
-                        <span className="id-fallback-hint">Add assets/profile.jpg</span>
-                      </div>
-                    )}
-                  </div>
+          <div ref={containerRef} className="lanyard-viewport">
+            <div className="lanyard">
+              {!fallback2D ? (
+                <canvas
+                  ref={canvasRef}
+                  data-engine="three.js r160"
+                  className="lanyard-canvas"
+                  aria-hidden="true"
+                />
+              ) : (
+                <div className="id-card-photo-fallback" style={{ height: 390, borderRadius: 24, border: "1px solid rgba(196,181,253,0.4)" }}>
+                  <span className="id-fallback-name">Ayu Nadia Irawan</span>
                 </div>
-
-                <div className="id-card-face id-card-back">
-                  <div className="id-card-slot" />
-                  <div className="id-back-content">
-                    <span className="id-back-badge">PROFILE</span>
-                    <h3 className="id-back-name">Ayu Nadia Irawan</h3>
-                    <p className="id-back-role">Data Analyst &amp; AI/ML Enthusiast</p>
-                    <div className="id-back-divider" />
-                    <div className="id-back-details">
-                      <div className="id-back-row"><Icon name="graduation-cap" size={14} color="#7dd3fc" /><span>D4 International Marketing Management — Politeknik Tempo</span></div>
-                      <div className="id-back-row"><Icon name="award" size={14} color="#c084fc" /><span>BNSP Certified: Data Analyst &amp; Digital Marketing</span></div>
-                      <div className="id-back-row"><Icon name="map-pin" size={14} color="#7dd3fc" /><span>South Tangerang, Indonesia</span></div>
-                      <div className="id-back-row"><Icon name="mail" size={14} color="#c084fc" /><span>halloo.ayu@gmail.com</span></div>
-                    </div>
-                    <div className="id-back-hint">
-                      <Icon name="rotate-cw" size={12} color="rgba(224,242,254,0.75)" />
-                      <span>Tap to flip</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
           </div>
-        </div>
+        </section>
       );
     }
 
     /* =========================================================================
-       CONTACT LOGOS (ACCESSIBLE FLIP CARDS)
+       CONTACT LOGOS (ACCESSIBLE FLIP CARDS + COPY EMAIL)
     ========================================================================= */
-    function ContactLogos() {
+    function ContactLogos({ onCopyEmail }) {
       const [activeId, setActiveId] = useState(null);
+
+      const fallbackCopy = (text) => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      };
+
+      const handleCopy = async (email) => {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(email);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          copied = fallbackCopy(email);
+        }
+        onCopyEmail?.(copied ? "Email copied to clipboard!" : `Copy manually: ${email}`);
+      };
+
       return (
         <div className="contact-logo-grid">
           {CONTACT_ITEMS.map((item, idx) => {
             const { Logo } = item;
             const isActive = activeId === item.id;
+            const isGmail = item.id === "gmail";
             return (
               <div
                 key={item.id}
-                className={`contact-flip-card ${isActive ? "is-flipped" : "is-bouncing"}`}
+                className={`contact-flip-card ${isActive ? "is-flipped" : "is-bouncing"} ${isGmail ? "is-gmail" : ""}`}
                 style={{ "--bounce-delay": `${idx * 0.45}s`, "--item-glow": item.color }}
               >
                 <div className="contact-flip-inner">
@@ -973,11 +1733,11 @@
                     <Logo size={30} color={item.color} />
                   </button>
 
-                  <div className="contact-face contact-back liquid-glass-box" aria-hidden={!isActive}>
+                  <div className={`contact-face contact-back liquid-glass-box ${isGmail ? "has-copy" : ""}`} aria-hidden={!isActive}>
                     <a
                       href={item.href}
-                      target={item.id === "gmail" ? undefined : "_blank"}
-                      rel={item.id === "gmail" ? undefined : "noopener noreferrer"}
+                      target={isGmail ? undefined : "_blank"}
+                      rel={isGmail ? undefined : "noopener noreferrer"}
                       className="contact-landing-link"
                       style={{ color: item.color }}
                       tabIndex={isActive ? 0 : -1}
@@ -988,15 +1748,29 @@
                         <ExternalLinkIcon size={12} color={item.color} />
                       </span>
                     </a>
-                    <button
-                      type="button"
-                      className="contact-close-flip"
-                      aria-label={`Close ${item.label}`}
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => setActiveId(null)}
-                    >
-                      ×
-                    </button>
+                    <div className="contact-back-actions">
+                      {isGmail && (
+                        <button
+                          type="button"
+                          className="contact-copy-btn"
+                          aria-label="Copy email address"
+                          title="Copy email"
+                          tabIndex={isActive ? 0 : -1}
+                          onClick={() => handleCopy(item.display)}
+                        >
+                          <Icon name="copy" size={13} color="#fff" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="contact-close-flip"
+                        aria-label={`Close ${item.label}`}
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => setActiveId(null)}
+                      >
+                        ×
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1007,20 +1781,16 @@
     }
 
     /* =========================================================================
-       APP
-    ========================================================================= */
- 
-    /* =========================================================================
        FLOATING SPOTIFY POPUP (DRAGGABLE ON DESKTOP)
     ========================================================================= */
     function FloatingSpotifyWidget() {
       const [open, setOpen] = useState(false);
-      const [pos, setPos] = useState(null); // null = posisi default pojok kanan bawah
+      const [pos, setPos] = useState(null);
       const dragRef = useRef({ active: false, startX: 0, startY: 0, origX: 0, origY: 0 });
       const cardRef = useRef(null);
 
       const onHeaderPointerDown = (e) => {
-        if (window.innerWidth <= 960) return; // drag hanya aktif di desktop
+        if (window.innerWidth <= 960) return;
         if (e.target.closest("button")) return;
         const rect = cardRef.current?.getBoundingClientRect();
         if (!rect) return;
@@ -1109,15 +1879,52 @@
         </div>
       );
     }
-    
+
+    /* =========================================================================
+       APP
+    ========================================================================= */
     function Portfolio() {
       const [filter, setFilter] = useState("all");
       const [openCert, setOpenCert] = useState("digitalent");
       const [openExp, setOpenExp] = useState(null);
       const [lightbox, setLightbox] = useState(null);
       const [activeSection, setActiveSection] = useState("top");
-      const expRef = useRef(null);
+      const [toast, setToast] = useState(null);
       const [skill, setSkill] = useState(null);
+
+      const expRef = useRef(null);
+      const navRef = useRef(null);
+      const toastTimerRef = useRef(null);
+
+      const showToast = useCallback((msg) => {
+        setToast(msg);
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => setToast(null), 2200);
+      }, []);
+
+      useEffect(() => () => clearTimeout(toastTimerRef.current), []);
+
+      useEffect(() => {
+        let raf = null;
+        const updateProgress = () => {
+          const doc = document.documentElement;
+          const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+          const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+          navRef.current?.style.setProperty("--scroll-progress", `${pct.toFixed(2)}%`);
+          raf = null;
+        };
+        const onScroll = () => {
+          if (!raf) raf = requestAnimationFrame(updateProgress);
+        };
+        updateProgress();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        return () => {
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+          if (raf) cancelAnimationFrame(raf);
+        };
+      }, []);
 
       useEffect(() => {
         if (!lightbox) return;
@@ -1167,9 +1974,10 @@
         <div className="portfolio-root">
           <GlobalStyles />
           <GalaxyCosmosCanvas />
+          <CosmicCursorGlow />
 
-          {/* NAVBAR LIQUID GLASS + HOLOGRAM */}
-          <nav className="dynamic-island" aria-label="Primary navigation">
+          {/* NAVBAR LIQUID GLASS + HOLOGRAM + SCROLL PROGRESS */}
+          <nav ref={navRef} className="dynamic-island" aria-label="Primary navigation">
             <div className="island-links">
               {NAV_LINKS.map((n) => (
                 <button
@@ -1182,6 +1990,9 @@
                 </button>
               ))}
             </div>
+            <div className="island-progress-track" aria-hidden="true">
+              <div className="island-progress-bar" />
+            </div>
           </nav>
 
           <section id="top" className="hero">
@@ -1193,6 +2004,16 @@
                 <p className="hero-sub">
                   I am transitioning into Data &amp; AI with a focus on Data Analytics, Data Science, Machine Learning, and Deep Learning. As a BNSP-certified Data Analyst, I work end to end—from cleaning and querying large datasets in Python and SQL to building interactive Power BI and Looker Studio dashboards. My goal is to turn complex, messy data into reliable models, clear visuals, and measurable insights that help teams make faster, smarter decisions.
                 </p>
+                <div className="hero-cta">
+                  <button type="button" className="btn-primary" onClick={() => scrollTo("projects")}>
+                    <Icon name="rocket" size={16} color="#fff" />
+                    <span>View Projects</span>
+                  </button>
+                  <button type="button" className="btn-ghost" onClick={() => scrollTo("contact")}>
+                    <Icon name="mail" size={16} color="#e0f2fe" />
+                    <span>Let&apos;s Connect</span>
+                  </button>
+                </div>
               </div>
               <div className="hero-card-col">
                 <ElasticFabricLanyardCard photoSrc={IMG_PROFILE} />
@@ -1223,28 +2044,35 @@
 
           <section id="projects" className="section">
             <div className="container">
-              <div className="section-head">
-                <TypewriterTitle text="Selected Work" as="h2" className="section-title" startDelay={150} pauseMs={2000} />
-              </div>
+              <Reveal>
+                <div className="section-head">
+                  <TypewriterTitle text="Selected Work" as="h2" className="section-title" startDelay={150} pauseMs={2000} />
+                </div>
 
-              <div className="filter-container liquid-glass-clear">
-                {FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFilter(f.id)}
-                    className={`filter-segment ${filter === f.id ? "active" : ""}`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
+                <div className="filter-container liquid-glass-clear">
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFilter(f.id)}
+                      className={`filter-segment ${filter === f.id ? "active" : ""}`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </Reveal>
 
               <div className="project-grid">
-                {filteredProjects.map((p) => {
+                {filteredProjects.map((p, idx) => {
                   const cat = CATEGORY[p.tag];
                   return (
-                    <div key={p.id} className="project-card liquid-glass-clear">
+                    <div
+                      key={`${filter}-${p.id}`}
+                      className="project-card spotlight-card liquid-glass-clear project-card-enter"
+                      style={{ "--card-stagger": `${idx * 55}ms` }}
+                      onMouseMove={handleSpotlightMove}
+                    >
                       <div
                         className="frame-inner"
                         onClick={() => p.image && setLightbox(p)}
@@ -1273,11 +2101,7 @@
                           <span className="cat-tag liquid-glass-sub" style={{ color: cat.color }}>
                             <Icon name={cat.icon} size={14} color={cat.color} /> {cat.label}
                           </span>
-                          {p.metric && (
-                            <span className="card-metric liquid-glass-sub">
-                              {p.metric.prefix}{p.metric.value.toLocaleString("en-US", { minimumFractionDigits: p.metric.decimals, maximumFractionDigits: p.metric.decimals })}{p.metric.suffix}
-                            </span>
-                          )}
+                          {p.metric && <AnimatedMetric metric={p.metric} />}
                         </div>
                         <h3>{p.title}</h3>
                         <p className="project-org">{p.org}, {p.year}</p>
@@ -1304,99 +2128,121 @@
 
           <section id="skills" className="section">
             <div className="container">
-              <div className="section-head">
-                <TypewriterTitle text="Skills" as="h2" className="section-title" startDelay={350} pauseMs={2100} />
-              </div>
-              {SKILL_GROUPS.map((g) => (
-                <div key={g.name} className="skill-group">
-                  <h3 className="skill-group-title">{g.name}</h3>
-                  <div className="skill-grid">
-                    {g.items.map((s, i) => (
-                      <button type="button" key={s.name} className={`skill-chip liquid-glass-clear ${skill === s.name ? "active" : ""}`} style={{ "--c": s.color, "--d": `${i * -0.45}s` }} aria-pressed={skill === s.name} onClick={() => setSkill(skill === s.name ? null : s.name)}>
-                        <div className="skill-icon"><Icon name={s.icon} size={20} color={s.color} /></div>
-                        <span>{s.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {g.items.some((s) => s.name === skill) && (
-                    <div className="skill-panel" aria-live="polite">
-                      <strong>{skill}</strong>
-                      {projectsFor(skill).map((p) => (
-                        <button type="button" key={p.id} onClick={() => { setFilter(p.tag); scrollTo("projects"); }}>{p.title}</button>
-                      ))}
-                      {!projectsFor(skill).length && <span>Part of my {g.name} toolkit</span>}
-                    </div>
-                  )}
+              <Reveal>
+                <div className="section-head">
+                  <TypewriterTitle text="Skills" as="h2" className="section-title" startDelay={350} pauseMs={2100} />
                 </div>
+              </Reveal>
+              {SKILL_GROUPS.map((g, gi) => (
+                <Reveal key={g.name} delay={gi * 90}>
+                  <div className="skill-group">
+                    <h3 className="skill-group-title">{g.name}</h3>
+                    <div className="skill-grid">
+                      {g.items.map((s, i) => (
+                        <button type="button" key={s.name} className={`skill-chip liquid-glass-clear ${skill === s.name ? "active" : ""}`} style={{ "--c": s.color, "--d": `${i * -0.45}s` }} aria-pressed={skill === s.name} onClick={() => setSkill(skill === s.name ? null : s.name)}>
+                          <div className="skill-icon"><Icon name={s.icon} size={20} color={s.color} /></div>
+                          <span>{s.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {g.items.some((s) => s.name === skill) && (
+                      <div className="skill-panel" aria-live="polite">
+                        <strong>{skill}</strong>
+                        {projectsFor(skill).map((p) => (
+                          <button type="button" key={p.id} onClick={() => { setFilter(p.tag); scrollTo("projects"); }}>{p.title}</button>
+                        ))}
+                        {!projectsFor(skill).length && <span>Part of my {g.name} toolkit</span>}
+                      </div>
+                    )}
+                  </div>
+                </Reveal>
               ))}
             </div>
           </section>
 
           <section id="certifications" className="section certs-section">
             <div className="container">
-              <div className="section-head">
-                <TypewriterTitle text="Certifications" as="h2" className="section-title" startDelay={550} pauseMs={1900} />
-              </div>
-              <CertificationsShowcase
-                openCert={openCert}
-                setOpenCert={setOpenCert}
-                onPreview={(data) => setLightbox(data)}
-              />
+              <Reveal>
+                <div className="section-head">
+                  <TypewriterTitle text="Certifications" as="h2" className="section-title" startDelay={550} pauseMs={1900} />
+                </div>
+                <CertificationsShowcase
+                  openCert={openCert}
+                  setOpenCert={setOpenCert}
+                  onPreview={(data) => setLightbox(data)}
+                />
+              </Reveal>
             </div>
           </section>
 
           <section id="experiences" className="section">
             <div className="container">
-              <div className="section-head">
-                <TypewriterTitle text="My Experiences" as="h2" className="section-title" startDelay={750} pauseMs={2000} />
-              </div>
-              <div className="exp-controls">
-                <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(-1)} aria-label="Previous experience">
-                  <Icon name="chevron-left" size={18} color="#fff" />
-                </button>
-                <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(1)} aria-label="Next experience">
-                  <Icon name="chevron-right" size={18} color="#fff" />
-                </button>
-              </div>
-              <div className="exp-track" ref={expRef}>
-                {EXPERIENCES.map((e, i) => {
-                  const open = openExp === i;
-                  return (
-                    <div key={i} className={`exp-card liquid-glass-clear ${open ? "open" : ""}`}>
-                      <div className="exp-card-icon"><Icon name="briefcase" size={18} color="#090714" /></div>
-                      <p className="exp-period">{e.period}</p>
-                      <h3>{e.role}</h3>
-                      <p className="exp-org">{e.org}</p>
-                      <button type="button" className="exp-toggle" onClick={() => setOpenExp(open ? null : i)}>
-                        {open ? "Hide details" : "View details"}<Icon name="chevron-down" size={15} color="#fff" />
-                      </button>
-                      {open && (
-                        <ul className="exp-bullets">
-                          {e.bullets.map((b, bi) => <li key={bi}>{b}</li>)}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <Reveal>
+                <div className="section-head">
+                  <TypewriterTitle text="My Experiences" as="h2" className="section-title" startDelay={750} pauseMs={2000} />
+                </div>
+                <div className="exp-controls">
+                  <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(-1)} aria-label="Previous experience">
+                    <Icon name="chevron-left" size={18} color="#fff" />
+                  </button>
+                  <button type="button" className="exp-arrow liquid-glass-sub" onClick={() => scrollExp(1)} aria-label="Next experience">
+                    <Icon name="chevron-right" size={18} color="#fff" />
+                  </button>
+                </div>
+                <div className="exp-track-wrap">
+                  <div className="exp-track" ref={expRef}>
+                    {EXPERIENCES.map((e, i) => {
+                      const open = openExp === i;
+                      return (
+                        <div
+                          key={i}
+                          className={`exp-card spotlight-card liquid-glass-clear ${open ? "open" : ""}`}
+                          onMouseMove={handleSpotlightMove}
+                        >
+                          <div className="exp-card-icon"><Icon name="briefcase" size={18} color="#090714" /></div>
+                          <p className="exp-period">{e.period}</p>
+                          <h3>{e.role}</h3>
+                          <p className="exp-org">{e.org}</p>
+                          <button type="button" className="exp-toggle" onClick={() => setOpenExp(open ? null : i)}>
+                            {open ? "Hide details" : "View details"}<Icon name="chevron-down" size={15} color="#fff" />
+                          </button>
+                          {open && (
+                            <ul className="exp-bullets">
+                              {e.bullets.map((b, bi) => <li key={bi}>{b}</li>)}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </Reveal>
             </div>
           </section>
 
           <section id="contact" className="section" style={{ paddingBottom: "120px" }}>
             <div className="container">
-              <div className="contact-card liquid-glass-clear">
-                <TypewriterTitle text="Let's connect." as="h2" className="section-title" style={{ margin: "0 0 32px", position: "relative", zIndex: 2 }} startDelay={450} pauseMs={2200} />
-                <ContactLogos />
-
-             </div>
-              <div className="footer-meta">
-                <span><Icon name="map-pin" size={15} color="currentColor" /> Indonesia</span>
-                <span>© 2026 Ayu Nadia Irawan</span>
-              </div>
+              <Reveal>
+                <div className="contact-card liquid-glass-clear">
+                  <TypewriterTitle text="Let's connect." as="h2" className="section-title" style={{ margin: "0 0 32px", position: "relative", zIndex: 2 }} startDelay={450} pauseMs={2200} />
+                  <ContactLogos onCopyEmail={showToast} />
+                </div>
+                <div className="footer-meta">
+                  <span><Icon name="map-pin" size={15} color="currentColor" /> Indonesia</span>
+                  <span>© 2026 Ayu Nadia Irawan</span>
+                </div>
+              </Reveal>
             </div>
           </section>
 
           <FloatingSpotifyWidget />
+
+          {toast && (
+            <div className="copy-toast liquid-glass-clear" role="status" aria-live="polite">
+              <Icon name="check" size={15} color="#67e8f9" />
+              <span>{toast}</span>
+            </div>
+          )}
 
           {lightbox && (
             <div className="lightbox" onClick={() => setLightbox(null)} role="dialog" aria-modal="true" aria-label={lightbox.title}>
@@ -1426,6 +2272,21 @@
           .portfolio-root * { box-sizing: border-box; }
           .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
 
+          /* SCROLL REVEAL */
+          .reveal-block {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+            will-change: opacity, transform;
+          }
+          .reveal-block.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .reveal-block { opacity: 1; transform: none; transition: none; }
+          }
+
           /* GALAXY BACKDROP & NEBULAS */
           .galaxy-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #000; }
           .galaxy-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1437,7 +2298,7 @@
             border-radius: 50%;
             pointer-events: none;
             z-index: 1;
-            background: radial-gradient(circle, rgba(70, 110, 255, 0.11) 0%, rgba(30, 58, 160, 0.05) 35%, transparent 70%);
+            background: radial-gradient(circle, rgba(70, 110, 255, 0.14) 0%, rgba(139, 92, 246, 0.06) 35%, transparent 70%);
             will-change: transform;
           }
           @media (hover: none) { .cosmic-cursor-glow { display: none; } }
@@ -1449,7 +2310,7 @@
             left: 50%;
             transform: translateX(-50%);
             z-index: 9000;
-            background: rgba(255, 255, 255, 0.04); /* bening seperti kaca */
+            background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 999px;
             padding: 6px 10px;
@@ -1486,7 +2347,7 @@
             border-radius: 999px;
             cursor: pointer;
             white-space: nowrap;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); /* tetap tajam tanpa hologram */
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
             transition: background 0.22s ease, color 0.22s ease;
           }
           .island-link.active,
@@ -1498,6 +2359,25 @@
               0 0 14px rgba(125, 211, 252, 0.18);
             text-shadow: none;
           }
+          .island-progress-track {
+            position: absolute;
+            left: 18px;
+            right: 18px;
+            bottom: 0;
+            height: 2px;
+            border-radius: 999px;
+            overflow: hidden;
+            pointer-events: none;
+          }
+          .island-progress-bar {
+            height: 100%;
+            width: var(--scroll-progress, 0%);
+            border-radius: 999px;
+            background: linear-gradient(90deg, #67e8f9, #818cf8, #c084fc);
+            box-shadow: 0 0 8px rgba(103, 232, 249, 0.75);
+            transition: width 0.08s linear;
+          }
+
           /* FLOATING SPOTIFY WIDGET (DRAGGABLE DESKTOP) */
           .spotify-fab-wrap {
             position: fixed;
@@ -1566,8 +2446,6 @@
             display: block;
             background: #121212;
           }
-          
-          /* Tombol Music diperbesar sedikit khusus desktop sebelum dibuka */
           .spotify-fab-toggle {
             position: relative;
             overflow: hidden;
@@ -1580,9 +2458,8 @@
             font-size: 16.5px !important;
             font-weight: 800;
             letter-spacing: 0.3px;
-            cursor: grab;
+            cursor: pointer;
             user-select: none;
-            touch-action: none;
             border: none !important;
             background: transparent !important;
             box-shadow:
@@ -1590,8 +2467,6 @@
               0 0 24px rgba(103, 232, 249, 0.25) !important;
             transition: transform 0.22s ease, box-shadow 0.22s ease;
           }
-
-          /* Layer 1: Cahaya border yang berputar (lighter) */
           .spotify-fab-toggle::before {
             content: "";
             position: absolute;
@@ -1611,25 +2486,20 @@
             animation: rotateBorder 3.6s linear infinite;
             z-index: 0;
           }
-
-          /* Layer 2: Isi kaca gelap bening di dalam border (tebal border ~2px) */
           .spotify-fab-toggle::after {
             content: "";
             position: absolute;
             inset: 2px;
             border-radius: 999px;
             background: linear-gradient(145deg, rgba(16, 18, 38, 0.94), rgba(6, 7, 18, 0.96));
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             z-index: 0;
           }
-
-          /* Pastikan ikon & teks tetap berada di atas layer cahaya */
           .spotify-fab-toggle > * {
             position: relative;
             z-index: 1;
           }
-
           .spotify-fab-toggle:hover {
             transform: scale(1.05);
             box-shadow:
@@ -1637,13 +2507,8 @@
               0 0 34px rgba(103, 232, 249, 0.45) !important;
           }
           .spotify-fab-toggle:hover::before {
-            animation-duration: 2s; /* cahaya berputar lebih cepat saat di-hover */
+            animation-duration: 2s;
           }
-          .spotify-fab-toggle:active {
-            cursor: grabbing;
-          }
-          
-          /* Di HP tetap kecil & ringkas */
           @media (max-width: 768px) {
             .spotify-fab-toggle {
               padding: 11px 18px !important;
@@ -1651,11 +2516,11 @@
               gap: 7px;
             }
           }
-          
-         /* COSMIC LIQUID GLASS */
+
+          /* COSMIC LIQUID GLASS (OPTIMIZED BLUR FOR SMOOTHER 60FPS) */
           .liquid-glass-clear {
-            background: linear-gradient(145deg, rgba(255,255,255,0.13), rgba(139,92,246,0.05) 55%, rgba(56,189,248,0.05));
-            backdrop-filter: blur(18px) saturate(195%); -webkit-backdrop-filter: blur(18px) saturate(195%);
+            background: linear-gradient(145deg, rgba(255,255,255,0.13), rgba(139,92,246,0.06) 55%, rgba(56,189,248,0.05));
+            backdrop-filter: blur(13px) saturate(185%); -webkit-backdrop-filter: blur(13px) saturate(185%);
             border-top: 1.5px solid rgba(221,214,254,0.48);
             border-left: 1.5px solid rgba(186,230,253,0.28);
             border-right: 1px solid rgba(255,255,255,0.12);
@@ -1671,7 +2536,7 @@
           }
           .liquid-glass-box {
             background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(139,92,246,0.08) 55%, rgba(56,189,248,0.1));
-            backdrop-filter: blur(20px) saturate(210%); -webkit-backdrop-filter: blur(20px) saturate(210%);
+            backdrop-filter: blur(14px) saturate(195%); -webkit-backdrop-filter: blur(14px) saturate(195%);
             border-top: 1.5px solid rgba(221,214,254,0.58);
             border-left: 1.5px solid rgba(186,230,253,0.38);
             border-right: 1px solid rgba(255,255,255,0.16);
@@ -1679,89 +2544,132 @@
             border-radius: 22px;
             box-shadow: 0 14px 32px rgba(0,0,0,0.48), inset 0 2px 4px rgba(255,255,255,0.32);
           }
-          
+
+          /* POINTER SPOTLIGHT EFFECT ON GLASS CARDS */
+          .spotlight-card {
+            position: relative;
+            overflow: hidden;
+          }
+          .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(125, 211, 252, 0.16), rgba(168, 85, 247, 0.08) 38%, transparent 72%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 0;
+          }
+          .spotlight-card:hover::before { opacity: 1; }
+          .spotlight-card > * { position: relative; z-index: 1; }
+
           /* HERO */
-          .hero { padding: 132px 0 92px; min-height: 92vh; display: flex; align-items: center; }
+          .hero { padding: 132px 0 92px; min-height: 92vh; display: flex; align-items: center; position: relative; overflow: visible; }
           .hero-inner { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 48px; align-items: center; text-align: left; }
-          .hero-copy { text-align: left; }
-          .hero-eyebrow {
-            display: inline-flex; align-items: center; gap: 10px;
-            font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 700;
-            letter-spacing: 2px; text-transform: uppercase;
-            color: #e0f2fe; padding: 8px 16px; border-radius: 999px; margin-bottom: 20px;
-            background: rgba(139,92,246,0.16); border: 1px solid rgba(196,181,253,0.35);
-            box-shadow: 0 0 20px rgba(139,92,246,0.22);
-          }
-          .eyebrow-pulse {
-            width: 8px; height: 8px; border-radius: 50%;
-            background: #67e8f9; box-shadow: 0 0 12px #67e8f9;
-            animation: pulseDot 2s ease-in-out infinite;
-          }
-          @keyframes pulseDot {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.35); opacity: 0.65; }
-          }
+          .hero-copy { text-align: left; position: relative; z-index: 7; }
           .hero-name {
             font-family: 'Sora', sans-serif; font-weight: 800;
             font-size: clamp(46px, 8.6vw, 108px); line-height: 1.02; letter-spacing: -0.035em;
             margin: 0 0 28px;
-            filter: drop-shadow(0 0 22px rgba(65, 105, 225, 0.45));
           }
           .hero-name span {
             display: block; width: fit-content; white-space: nowrap; padding-bottom: 0.06em;
-            background: linear-gradient(100deg, #fff 0%, #cfe0ff 20%, #3b63e0 40%, #1e3a9f 50%, #3b63e0 60%, #cfe0ff 80%, #fff 100%);
+            background: linear-gradient(100deg, #dce6ff 0%, #a9bdf0 25%, #5f7fd6 45%, #3d5cb8 50%, #5f7fd6 55%, #a9bdf0 75%, #dce6ff 100%);
             background-size: 250% 100%; background-repeat: repeat;
             -webkit-background-clip: text; background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: galaxyFlow 7s linear infinite;
+            animation: galaxyFlow 6s linear infinite;
           }
-          .hero-name span + span { animation-delay: -1.2s; }
           @keyframes galaxyFlow { from { background-position: 0 0; } to { background-position: -166.667% 0; } }
           @media (prefers-reduced-motion: reduce) { .hero-name span { animation: none; } }
-          .hero-title {
-            font-family: 'Sora', sans-serif;
-            font-weight: 700;
-            letter-spacing: -0.035em;
-            font-size: clamp(44px, 5.4vw, 72px);
-            line-height: 1.08;
-            min-height: 1.12em;
-            margin: 0 0 22px;
-            background: linear-gradient(115deg, #ffffff 30%, #e0f2fe 58%, #7dd3fc 82%, #c084fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-rendering: geometricPrecision;
-            -webkit-font-smoothing: antialiased;
-            filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.22));
-          }
           .typewriter-cursor { display: inline-block; margin-left: 3px; font-weight: 400; color: #a5f3fc; -webkit-text-fill-color: #a5f3fc; animation: blinkCursor 0.78s steps(2, start) infinite; }
           .typewriter-cursor.is-idle { animation: blinkCursor 1.1s steps(2, start) infinite; }
           @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-          .hero-sub { font-size: 17.5px; line-height: 1.72; max-width: 58ch; margin: 0 0 36px; color: rgba(241,245,249,0.88); }
+          .hero-sub { font-size: 17.5px; line-height: 1.72; max-width: 58ch; margin: 0 0 32px; color: rgba(241,245,249,0.88); }
           .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
           .btn-primary, .btn-ghost {
             display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px;
-            padding: 14px 26px; border-radius: 999px; text-decoration: none; color: #fff;
-            transition: transform 0.24s ease, box-shadow 0.24s ease;
+            padding: 13px 26px; border-radius: 999px; text-decoration: none; color: #fff;
+            cursor: pointer; font-family: 'Manrope', sans-serif;
+            transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
           }
           .btn-primary {
-            background: linear-gradient(135deg, rgba(139,92,246,0.62), rgba(14,165,233,0.52));
-            border: 1px solid rgba(221,214,254,0.55);
+            background: linear-gradient(135deg, rgba(139,92,246,0.72), rgba(14,165,233,0.62));
+            border: 1px solid rgba(221,214,254,0.58);
             box-shadow: 0 10px 28px rgba(124,58,237,0.34);
           }
-          .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(56,189,248,0.38); }
-          .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid rgba(196,181,253,0.32); }
-          .btn-ghost:hover { transform: translateY(-2px); background: rgba(168,85,247,0.16); }
+          .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(56,189,248,0.42); }
+          .btn-ghost { background: rgba(255,255,255,0.08); border: 1px solid rgba(196,181,253,0.34); backdrop-filter: blur(10px); }
+          .btn-ghost:hover { transform: translateY(-2px); background: rgba(168,85,247,0.18); }
 
-          /* LANYARD + ORBIT HALO */
-          .hero-card-col { display: flex; justify-content: center; align-items: flex-start; position: relative; }
-          .lanyard-anchor { position: relative; display: flex; flex-direction: column; align-items: center; touch-action: none; }
-          .lanyard-band { position: absolute; left: 50%; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+          /* 3D THREE.JS LANYARD + ORBIT HALO */
+          .hero-card-col { display: flex; justify-content: center; align-items: center; }
+          .hero > .container { position: static; }
+          .hero > .container .hero-inner { position: static; }
+          .lanyard-card-container {
+            position: static;
+            width: 340px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+          }
+          .lanyard-anchor-slot {
+            position: relative;
+            width: 300px;
+            height: 520px;
+            padding-top: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            pointer-events: none;
+          }
+          .lanyard-viewport {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 6;
+            overflow: visible;
+            pointer-events: none;
+          }
+          .lanyard-viewport .lanyard-canvas {
+            pointer-events: none;
+          }
+          .lanyard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+          }
+          .lanyard-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: pan-y;
+            filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.65));
+          }
+          .lanyard-canvas:active { cursor: grabbing; }
+          .lanyard-hint {
+            margin-top: 8px;
+            position: relative;
+            z-index: 3;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: rgba(224, 242, 254, 0.62);
+            pointer-events: none;
+            user-select: none;
+          }
           .hero-orbit-halo {
-            position: absolute; width: 390px; height: 390px; top: 135px; border-radius: 50%;
+            position: absolute; width: 390px; height: 390px; top: 145px; border-radius: 50%;
             border: 1px dashed rgba(167,139,250,0.34);
             box-shadow: inset 0 0 60px rgba(56,189,248,0.08);
             animation: spinSlow 28s linear infinite;
             pointer-events: none;
+            z-index: 1;
           }
           .hero-orbit-halo::after {
             content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px;
@@ -1769,62 +2677,17 @@
             transform: translateX(-50%);
           }
           @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-          .lanyard-elastic { transform-origin: top center; cursor: grab; user-select: none; will-change: transform; position: relative; z-index: 2; }
-          .lanyard-elastic.is-dragging { cursor: grabbing; }
-          .lanyard-strap-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: -14px; z-index: 5; }
-          .fabric-lanyard-strap {
-            width: 36px; background-color: #090714; background-repeat: repeat-y; background-size: 36px 190px;
-            border-left: 1px solid rgba(196,181,253,0.22); border-right: 1px solid rgba(196,181,253,0.22);
-            box-shadow: inset 0 0 8px rgba(0,0,0,0.85), 0 12px 24px rgba(0,0,0,0.65);
-            margin-top: -120px;
-          }
-          .lanyard-stitch-seam { width: 30px; height: 6px; margin-top: -3px; background: repeating-linear-gradient(90deg, #c4b5fd 0 4px, transparent 4px 8px); opacity: 0.72; }
-          .lanyard-clip-ring { width: 24px; height: 10px; border: 3px solid #cbd5e1; border-radius: 6px; margin-top: -1px; }
-          .lanyard-clip-body { width: 20px; height: 28px; border-radius: 5px 5px 8px 8px; margin-top: -3px; background: linear-gradient(135deg, #f8fafc, #94a3b8 50%, #475569); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 4px; }
-          .lanyard-clip-pin { width: 8px; height: 10px; background: #1e293b; border-radius: 3px; }
-
-          .id-card-tilt { width: 280px; height: 390px; perspective: 1200px; }
-          .id-card-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-          .id-card-flip.is-flipped { transform: rotateY(180deg); }
-          .id-card-face {
-            position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-            border-radius: 24px; overflow: hidden;
-            border: 1.5px solid rgba(196,181,253,0.45);
-            background: linear-gradient(160deg, rgba(139,92,246,0.2), rgba(15,23,42,0.55));
-            box-shadow: 0 30px 62px rgba(0,0,0,0.78), 0 0 36px rgba(139,92,246,0.22);
-          }
-          .id-card-front { padding: 10px; }
-          .id-card-back { transform: rotateY(180deg); padding: 48px 22px 22px; background: linear-gradient(160deg, rgba(20,12,48,0.96), rgba(4,6,20,0.98)); }
-          .id-card-slot { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 48px; height: 9px; border-radius: 999px; background: #03010a; border: 1px solid rgba(196,181,253,0.42); z-index: 4; }
-          .id-card-photo-full { width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 30%, #1e1446 0%, #09061a 100%); }
-          .id-card-photo-full img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
           .id-card-photo-fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; }
-          .id-fallback-avatar {
-            width: 92px; height: 92px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            background: radial-gradient(circle, rgba(168,85,247,0.38), rgba(56,189,248,0.16));
-            border: 1.5px solid rgba(165,243,252,0.55);
-            box-shadow: 0 0 36px rgba(168,85,247,0.35);
-          }
           .id-fallback-name { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 18px; color: #f8fafc; }
-          .id-fallback-hint { font-size: 11.5px; color: rgba(196,181,253,0.72); }
-          .id-back-content { display: flex; flex-direction: column; height: 100%; }
-          .id-back-badge { align-self: flex-start; font-family: 'Sora', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #050312; background: linear-gradient(135deg, #67e8f9, #c084fc); padding: 4px 10px; border-radius: 6px; margin-bottom: 14px; }
-          .id-back-name { font-family: 'Sora', sans-serif; font-size: 22px; margin: 0 0 6px; }
-          .id-back-role { font-size: 12.5px; color: #a5f3fc; margin: 0; }
-          .id-back-divider { height: 1px; background: linear-gradient(90deg, rgba(196,181,253,0.45), transparent); margin: 16px 0; }
-          .id-back-details { display: flex; flex-direction: column; gap: 12px; font-size: 12px; line-height: 1.45; color: rgba(241,245,249,0.9); }
-          .id-back-row { display: flex; gap: 10px; align-items: flex-start; }
-          .id-back-hint { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: rgba(224,242,254,0.7); }
 
-          /* MARQUEE */
+          /* MARQUEE (PAUSES ON HOVER) */
           .marquee-cross { position: relative; height: 136px; margin: 36px 0 20px; display: flex; align-items: center; justify-content: center; overflow: clip; z-index: 3; }
           .marquee-wrap { overflow: hidden; padding: 13px 0; border-radius: 0; border-left: none; border-right: none; }
           .marquee-cross .marquee-wrap { position: absolute; width: 114vw; left: -7vw; }
           .marquee-cross-a { transform: translateY(-10px) rotate(3deg); z-index: 2; background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(56,189,248,0.12)); }
           .marquee-cross-b { transform: translateY(10px) rotate(-3deg); z-index: 1; background: linear-gradient(135deg, rgba(232,121,249,0.12), rgba(255,255,255,0.03)); }
           .marquee-track { display: flex; width: max-content; will-change: transform; }
+          .marquee-cross:hover .marquee-track { animation-play-state: paused; }
           .marquee-ltr { animation: marqueeLtr 26s linear infinite; }
           .marquee-rtl { animation: marqueeRtl 24s linear infinite; }
           @keyframes marqueeLtr { from { transform: translateX(-50%); } to { transform: translateX(0); } }
@@ -1835,20 +2698,22 @@
           /* SECTIONS */
           .section { padding: 108px 0; position: relative; z-index: 2; }
           .section-head { margin-bottom: 38px; }
-          .section-kicker {
-            display: inline-block; font-family: 'Sora', sans-serif; font-size: 11.5px; font-weight: 700;
-            letter-spacing: 2.2px; color: #a5f3fc; margin-bottom: 8px;
-          }
           .section-title { font-family: 'Sora', sans-serif; font-size: clamp(30px, 3.8vw, 44px); letter-spacing: -0.02em; line-height: 1.18; min-height: 1.2em; margin: 0; font-weight: 600; }
-          .section-sub { margin: 12px 0 0; max-width: 60ch; font-size: 15.5px; line-height: 1.65; color: rgba(226,232,240,0.78); }
 
           /* PROJECTS */
           .filter-container { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 999px; margin-bottom: 40px; }
-          .filter-segment { background: transparent; border: none; color: rgba(226,232,240,0.72); font-weight: 700; padding: 10px 20px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; }
-          .filter-segment.active { color: #fff; background: linear-gradient(135deg, rgba(168,85,247,0.42), rgba(56,189,248,0.34)); }
+          .filter-segment { background: transparent; border: none; color: rgba(226,232,240,0.72); font-weight: 700; padding: 10px 20px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+          .filter-segment:hover { color: #fff; background: rgba(255,255,255,0.08); }
+          .filter-segment.active { color: #fff; background: linear-gradient(135deg, rgba(168,85,247,0.46), rgba(56,189,248,0.36)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28); }
 
+          @keyframes cardFilterIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+          }
           .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 30px; }
           .project-card { padding: 14px; display: flex; flex-direction: column; transition: transform 0.28s ease, box-shadow 0.28s ease; }
+          .project-card-enter { animation: cardFilterIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--card-stagger, 0ms) both; }
+          @media (prefers-reduced-motion: reduce) { .project-card-enter { animation: none; } }
           .project-card:hover { transform: translateY(-6px); box-shadow: 0 28px 58px rgba(0,0,0,0.65), 0 0 36px rgba(139,92,246,0.22); }
           .frame-inner { border-radius: 22px; overflow: hidden; background: rgba(9,7,20,0.65); border: 1px solid rgba(196,181,253,0.2); }
           .frame-inner img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; transition: transform 0.35s ease; }
@@ -1857,14 +2722,15 @@
           .project-card-content { padding: 18px 8px 8px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
           .project-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
           .cat-tag, .card-metric { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; }
+          .card-metric { font-variant-numeric: tabular-nums; color: #a5f3fc; }
           .project-card-content h3 { margin: 0; font-family: 'Sora', sans-serif; font-size: 19px; }
           .project-org { margin: 0; font-size: 13.5px; color: rgba(203,213,225,0.72); font-weight: 600; }
           .project-summary { margin: 0; font-size: 14.5px; line-height: 1.65; color: rgba(241,245,249,0.88); }
           .tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
           .tool-chip { font-size: 12px; font-weight: 700; padding: 6px 14px; }
           .project-links-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
-          .project-ext-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 999px; background: rgba(139,92,246,0.22); border: 1px solid rgba(196,181,253,0.34); transition: background 0.2s ease; }
-          .project-ext-link:hover { background: rgba(56,189,248,0.28); }
+          .project-ext-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 999px; background: rgba(139,92,246,0.22); border: 1px solid rgba(196,181,253,0.34); transition: background 0.2s ease, transform 0.2s ease; }
+          .project-ext-link:hover { background: rgba(56,189,248,0.28); transform: translateY(-1px); }
 
           /* SKILLS */
           .skill-group { margin-bottom: 34px; }
@@ -2111,19 +2977,26 @@
           .cert-bullet-link { display: inline-flex; align-items: center; gap: 6px; color: rgba(241,245,249,0.92); text-decoration: none; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
           .cert-bullet-link:hover { color: var(--cert-accent, #7dd3fc); text-decoration: underline; }
 
-          /* EXPERIENCES */
+          /* EXPERIENCES (WITH RIGHT-EDGE FADE CUE) */
           .exp-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
-          .exp-arrow { width: 44px; height: 44px; border: 1px solid rgba(196,181,253,0.3); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.2s ease; }
-          .exp-arrow:hover { background: rgba(168,85,247,0.28); }
-          .exp-track { display: flex; align-items: flex-start; gap: 24px; overflow-x: auto; padding: 24px 4px 28px; scrollbar-width: none; -ms-overflow-style: none; }
+          .exp-arrow { width: 44px; height: 44px; border: 1px solid rgba(196,181,253,0.3); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.2s ease, transform 0.2s ease; }
+          .exp-arrow:hover { background: rgba(168,85,247,0.28); transform: scale(1.05); }
+          .exp-track-wrap {
+            position: relative;
+            -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+          }
+          .exp-track { display: flex; align-items: flex-start; gap: 24px; overflow-x: auto; padding: 24px 56px 28px 4px; scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: x proximity; }
           .exp-track::-webkit-scrollbar { display: none; }
-          .exp-card { flex: 0 0 330px; position: relative; padding: 34px 26px 26px; border-radius: 30px; transition: transform 0.25s ease; }
+          .exp-card { flex: 0 0 330px; position: relative; padding: 34px 26px 26px; border-radius: 30px; transition: transform 0.25s ease; scroll-snap-align: start; overflow: visible; }
+          .exp-card::before { border-radius: 30px; }
           .exp-card:hover { transform: translateY(-4px); }
-          .exp-card-icon { position: absolute; top: -20px; left: 26px; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #67e8f9, #c084fc); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(168,85,247,0.45); }
+          .exp-card-icon { position: absolute; top: -20px; left: 26px; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #67e8f9, #c084fc); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(168,85,247,0.45); z-index: 3; }
           .exp-period { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #a5f3fc; }
           .exp-card h3 { margin: 0; font-family: 'Sora', sans-serif; font-size: 18px; }
           .exp-org { margin: 6px 0 16px; font-size: 14px; color: rgba(203,213,225,0.75); }
-          .exp-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(196,181,253,0.34); background: rgba(139,92,246,0.18); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+          .exp-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(196,181,253,0.34); background: rgba(139,92,246,0.18); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: background 0.2s ease; }
+          .exp-toggle:hover { background: rgba(56,189,248,0.25); }
           .exp-bullets { margin: 16px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: rgba(241,245,249,0.88); }
 
           /* CONTACT */
@@ -2145,30 +3018,81 @@
             100% { transform: translateY(-10px) scale(1.1); }
           }
           .contact-flip-card.is-bouncing .contact-front {
-            box-shadow: 0 14px 32px rgba(0,0,0,0.48), 0 0 22px color-mix(in srgb, var(--item-glow, #38bdf8) 28%, transparent), inset 0 2px 4px rgba(255,255,255,0.32);
+            box-shadow: 0 14px 32px rgba(0,0,0,0.48), inset 0 2px 4px rgba(255,255,255,0.32);
           }
           .contact-flip-card.is-flipped { width: 290px; }
+          .contact-flip-card.is-gmail.is-flipped { width: 312px; }
           .contact-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
           .contact-flip-card.is-flipped .contact-flip-inner { transform: rotateY(180deg); }
           .contact-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 22px; overflow: hidden; }
           .contact-front { border: 1.5px solid rgba(221,214,254,0.48); cursor: pointer; width: 100%; height: 100%; }
-          .contact-back { transform: rotateY(180deg); padding: 0 42px 0 18px; justify-content: flex-start; background: linear-gradient(145deg, rgba(20,14,48,0.92), rgba(30,41,59,0.78)); }
-          /* CLEAR LIQUID GLASS UNTUK LOGO LET'S CONNECT */
+          .contact-back { transform: rotateY(180deg); padding: 0 46px 0 18px; justify-content: flex-start; background: linear-gradient(145deg, rgba(20,14,48,0.92), rgba(30,41,59,0.78)); }
+          .contact-back.has-copy { padding-right: 78px; }
           .contact-front.liquid-glass-box,
           .contact-back.liquid-glass-box {
-            background: linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.06)) !important;
-            backdrop-filter: blur(22px) saturate(190%);
-            -webkit-backdrop-filter: blur(22px) saturate(190%);
-            border-top: 1.5px solid rgba(255,255,255,0.52);
-            border-left: 1.5px solid rgba(255,255,255,0.34);
-            border-right: 1px solid rgba(255,255,255,0.16);
-            border-bottom: 1px solid rgba(255,255,255,0.18);
+            background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04) 55%, rgba(255,255,255,0.08)) !important;
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-top: 1.5px solid rgba(255,255,255,0.58) !important;
+            border-left: 1.5px solid rgba(255,255,255,0.38) !important;
+            border-right: 1px solid rgba(255,255,255,0.16) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.2) !important;
             box-shadow: 0 14px 32px rgba(0,0,0,0.42), inset 0 1.5px 4px rgba(255,255,255,0.28) !important;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+          }
+          .contact-front svg {
+            filter:
+              drop-shadow(0 0 4px rgba(255,255,255,0.9))
+              drop-shadow(0 0 11px rgba(255,255,255,0.55));
+            transition: filter 0.25s ease, transform 0.25s ease;
+          }
+          .contact-flip-card:hover .contact-front svg {
+            filter:
+              drop-shadow(0 0 6px rgba(255,255,255,1))
+              drop-shadow(0 0 18px rgba(255,255,255,0.82));
+            transform: scale(1.06);
+          }
+          .contact-back .contact-landing-link {
+            color: #ffffff !important;
+          }
+          .contact-back .contact-landing-link svg {
+            stroke: #ffffff;
           }
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Sora', sans-serif; font-size: 13px; color: #fff; }
           .contact-landing-url { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-          .contact-close-flip { position: absolute; right: 10px; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+          .contact-back-actions { position: absolute; right: 10px; display: flex; align-items: center; gap: 6px; }
+          .contact-copy-btn, .contact-close-flip {
+            width: 26px; height: 26px; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12);
+            color: #fff; font-size: 16px; line-height: 1;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease;
+          }
+          .contact-copy-btn:hover, .contact-close-flip:hover { background: rgba(103,232,249,0.28); transform: scale(1.06); }
+
+          /* COPY TOAST */
+          .copy-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            z-index: 9500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #e0f2fe;
+            animation: toastSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+          }
+          @keyframes toastSlideUp {
+            from { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+          }
 
           .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 72px; padding-top: 26px; border-top: 1px solid rgba(196,181,253,0.16); color: rgba(203,213,225,0.65); font-size: 14px; }
           .footer-meta span { display: inline-flex; align-items: center; gap: 8px; }
@@ -2185,9 +3109,11 @@
             .hero { padding-top: 98px; }
             .hero-inner { grid-template-columns: 1fr; text-align: left; gap: 36px; }
             .hero-card-col { order: -1; margin-bottom: 12px; }
-            .hero-sub { margin: 0; }
-            .hero-cta { justify-content: center; }
-            .hero-orbit-halo { width: 320px; height: 320px; top: 150px; }
+            .hero-sub { margin: 0 0 26px; }
+            .hero-cta { justify-content: flex-start; }
+            .hero-orbit-halo { width: 300px; height: 300px; top: 128px; }
+            .lanyard-anchor-slot { height: 470px; padding-top: 50px; margin: 0 auto; }
+            .lanyard-viewport { inset: 0; width: 100%; height: 100%; }
             .dynamic-island { width: 92%; overflow-x: auto; scrollbar-width: none; }
             .dynamic-island::-webkit-scrollbar { display: none; }
             .orbit-slot {
@@ -2202,8 +3128,24 @@
 
           @media (max-width: 768px) {
             .contact-logo-grid { flex-direction: column; align-items: center; gap: 16px; }
-            .filter-container { display: flex; flex-direction: column; align-items: stretch; width: 100%; border-radius: 24px; padding: 8px; gap: 6px; }
-            .filter-segment { width: 100%; text-align: left; font-size: 13.5px; padding: 10px 16px; }
+            .filter-container {
+              display: flex;
+              flex-direction: row;
+              flex-wrap: nowrap;
+              overflow-x: auto;
+              scrollbar-width: none;
+              -webkit-overflow-scrolling: touch;
+              width: 100%;
+              border-radius: 999px;
+              padding: 6px;
+              gap: 6px;
+            }
+            .filter-container::-webkit-scrollbar { display: none; }
+            .filter-segment { flex: 0 0 auto; width: auto; font-size: 13px; padding: 9px 16px; }
+            .exp-track-wrap {
+              -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+              mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+            }
             .orbit-carousel { height: 330px; }
             .orbit-slot {
               transform:
@@ -2221,17 +3163,10 @@
           .section-title, .project-card-content h3, .exp-card h3, .active-cert-title, .id-back-name { font-weight: 800; }
           .hero-name { font-size: clamp(50px, 8.4vw, 122px); position: relative; isolation: isolate; }
           .hero-name span { position: relative; }
-          .hero-name span::after {
-            content: ""; position: absolute; z-index: -1; left: -8px; right: -14px; bottom: 0.1em; height: 0.36em;
-            border-radius: 4px; transform: skewX(-12deg);
-            background: linear-gradient(90deg, #1e3a9f, rgba(30,58,159,0.35));
-          }
-          @media (min-width: 961px) { .hero-inner { grid-template-columns: minmax(0, 1fr) 300px; } }
+          @media (min-width: 961px) { .hero-inner { grid-template-columns: minmax(0, 1fr) 360px; } }
           .hero-inner { width: 100%; }
           .hero-copy { min-width: 0; }
           .hero-name { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 10.4vw; letter-spacing: -0.02em; line-height: 1.15; filter: none; }
-          .hero-name span { background-image: linear-gradient(100deg, #dce6ff 0%, #a9bdf0 25%, #5f7fd6 45%, #3d5cb8 50%, #5f7fd6 55%, #a9bdf0 75%, #dce6ff 100%); animation-duration: 6s; }
-          .hero-name span::after { display: none; }
           .hero-name::before { content: "Ayu Nadia Irawan"; position: absolute; left: 0; top: 0; z-index: -1; white-space: nowrap; color: #2c4aa8; filter: blur(20px); animation: nameLight 3.5s ease-in-out infinite; }
           @media (min-width: 961px) { .hero-name { font-size: calc((min(100vw, 1140px) - 420px) / 8.5); } }
           @keyframes nameLight { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
@@ -2245,7 +3180,6 @@
           .skill-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
           .skill-panel button { cursor: pointer; color: #fff; padding: 10px 16px; min-height: 44px; border-radius: 999px; background: rgba(63,111,255,.2); border: 1px solid rgba(156,194,255,.45); }
           @media (prefers-reduced-motion: reduce) { .skill-chip { animation: none; } }
-    
         `}</style>
       );
     }
