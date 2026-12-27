@@ -3074,15 +3074,28 @@
           .contact-back { transform: rotateY(180deg); padding: 0 46px 0 18px; justify-content: flex-start; background: linear-gradient(145deg, rgba(20,14,48,0.92), rgba(30,41,59,0.78)); }
           .contact-back.has-copy { padding-right: 78px; }
           /* LIQUID GLASS SAMA PERSIS SEPERTI NAVBAR (DEPAN & BELAKANG) */
+/* Hapus efek hologram di tepi & background box LinkedIn / Gmail */
 .contact-front.liquid-glass-box,
-.contact-back.liquid-glass-box {
-  isolation: isolate;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.32) !important;
-  box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
-    inset 0 -1.5px 3px rgba(255, 255, 255, 0.12),
-    0 14px 34px rgba(0, 0, 0, 0.55) !important;
+.contact-back.liquid-glass-box,
+.contact-logo-item .liquid-glass-box {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+}
+
+/* Matikan filter hologram SVG / gradasi di pseudo-element */
+.contact-front.liquid-glass-box::before,
+.contact-back.liquid-glass-box::before,
+.contact-front.liquid-glass-box::after,
+.contact-back.liquid-glass-box::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: none !important;
+  border: none !important;
+  filter: none !important;
+  opacity: 0 !important;
 }
 
 /* Lapisan kaca bening + filter hologram khusus di belakang kartu */
