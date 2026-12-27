@@ -1186,7 +1186,7 @@
         bctx.fillStyle = "rgba(224,242,254,0.65)";
         bctx.font = "600 22px Manrope, sans-serif";
         bctx.textAlign = "center";
-  
+        bctx.fillText("↻ Click to flip  •  Drag to swing & twist", 360, 938);
 
         const backTex = new THREE.CanvasTexture(backCanvas);
         backTex.colorSpace = THREE.SRGBColorSpace;
@@ -1421,10 +1421,17 @@
           const halfW = halfH * camera.aspect;
 
           const isDesktop = window.innerWidth > 960;
+          // Responsive world scale so card keeps a crisp, balanced pixel width on ANY phone or desktop
+          const targetPxW = isDesktop ? Math.min(265, Math.max(210, w * 0.21)) : Math.min(215, w * 0.54);
+          const worldPerPx = (2 * halfH) / Math.max(1, h);
+          const cardScale = Math.max(0.45, Math.min(1.06, (targetPxW * worldPerPx) / CARD_W));
+          state.scale = cardScale;
+          cardGroup.scale.setScalar(cardScale);
+
           if (slotEl) {
             const sRect = slotEl.getBoundingClientRect();
             const relCx = ((sRect.left + sRect.width / 2) - vRect.left) / w;
-            const relCy = ((sRect.top + sRect.height * (isDesktop ? 0.62 : 0.64)) - vRect.top) / h;
+            const relCy = ((sRect.top + sRect.height * (isDesktop ? 0.62 : 0.60)) - vRect.top) / h;
             state.restX = isDesktop ? (relCx - 0.5) * 2 * halfW : 0;
             state.restY = -(relCy - 0.5) * 2 * halfH;
             state.anchorX = state.restX;
@@ -1448,7 +1455,8 @@
           const topX = state.anchorX;
           const topY = state.anchorY;
           const topZ = -0.05;
-          const attachLocal = new THREE.Vector3(0, SLOT_Y + 0.65, 0);
+          const sc = state.scale || 1;
+          const attachLocal = new THREE.Vector3(0, (SLOT_Y + 0.65) * sc, 0);
           attachLocal.applyQuaternion(cardGroup.quaternion);
           const endX = cardGroup.position.x + attachLocal.x;
           const endY = cardGroup.position.y + attachLocal.y;
@@ -1469,7 +1477,7 @@
             const cz = mt * mt * topZ + 2 * mt * t * ctrlZ + t * t * endZ;
 
             const twist = totalTwist * (t * t * (3 - 2 * t));
-            const halfW = STRAP_WIDTH * 0.5;
+            const halfW = STRAP_WIDTH * 0.5 * (state.scale || 1);
             const dx = Math.cos(twist) * halfW;
             const dz = -Math.sin(twist) * halfW;
 
@@ -1487,6 +1495,7 @@
 
         const isPointOnLanyard = (clientX, clientY) => {
           const rect = canvas.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > window.innerHeight) return false;
           if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return false;
           pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
           pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -1608,7 +1617,10 @@
           cardGroup.position.set(state.x, state.y, 0);
           cardGroup.rotation.set(state.rx, state.ry, state.rz);
           updateRibbon();
-          renderer.render(scene, camera);
+          const vRectCheck = container.getBoundingClientRect();
+          if (vRectCheck.bottom > -120 && vRectCheck.top < window.innerHeight + 120) {
+            renderer.render(scene, camera);
+          }
           raf = requestAnimationFrame(animate);
         };
         raf = requestAnimationFrame(animate);
@@ -1645,7 +1657,7 @@
           <div className="lanyard-anchor-slot">
             <div className="hero-orbit-halo" aria-hidden="true" />
           </div>
-
+          <span className="lanyard-hint">Drag to twist &amp; swing · Click to flip</span>
           <div ref={containerRef} className="lanyard-viewport">
             <div className="lanyard">
               {!fallback2D ? (
@@ -1935,22 +1947,32 @@
 
       useEffect(() => {
         const ids = NAV_LINKS.map((n) => n.id);
-        const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
-        if (!sections.length || !window.IntersectionObserver) return;
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries
-              .filter((e) => e.isIntersecting)
-              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-            if (visible[0]?.target?.id) {
-              setActiveSection(visible[0].target.id);
+        let ticking = false;
+        const updateActive = () => {
+          const probe = window.scrollY + Math.min(220, window.innerHeight * 0.32);
+          let current = ids[0];
+          for (const id of ids) {
+            const el = document.getElementById(id);
+            if (el && el.offsetTop <= probe) {
+              current = id;
             }
-          },
-          { rootMargin: "-30% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] }
-        );
-        sections.forEach((s) => observer.observe(s));
-        return () => observer.disconnect();
+          }
+          setActiveSection((prev) => (prev === current ? prev : current));
+          ticking = false;
+        };
+        const onScrollSpy = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateActive);
+          }
+        };
+        updateActive();
+        window.addEventListener("scroll", onScrollSpy, { passive: true });
+        window.addEventListener("resize", onScrollSpy, { passive: true });
+        return () => {
+          window.removeEventListener("scroll", onScrollSpy);
+          window.removeEventListener("resize", onScrollSpy);
+        };
       }, []);
 
       const filteredProjects = useMemo(
@@ -2310,6 +2332,8 @@
             left: 50%;
             transform: translateX(-50%);
             z-index: 9000;
+            isolation: isolate;
+            pointer-events: auto;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 999px;
@@ -2696,7 +2720,7 @@
           .marquee-dot { width: 8px; height: 8px; margin-left: 28px; background: #67e8f9; box-shadow: 0 0 10px #67e8f9; border: none; }
 
           /* SECTIONS */
-          .section { padding: 108px 0; position: relative; z-index: 2; }
+          .section { padding: 108px 0; position: relative; z-index: 2; scroll-margin-top: 84px; }
           .section-head { margin-bottom: 38px; }
           .section-title { font-family: 'Sora', sans-serif; font-size: clamp(30px, 3.8vw, 44px); letter-spacing: -0.02em; line-height: 1.18; min-height: 1.2em; margin: 0; font-weight: 600; }
 
