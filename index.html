@@ -1538,9 +1538,10 @@
           const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
           const halfW = halfH * camera.aspect;
           const pxToWorld = (2 * halfH) / Math.max(1, rect.height);
-          const maxX = halfW - CARD_W * 0.42;
-          const minY = -halfH + CARD_H * 0.38;
-          const maxY = Math.min(state.restY + 0.45, halfH - CARD_H * 0.72);
+          const sc = state.scale || 1;
+          const maxX = Math.max(0, halfW - CARD_W * sc * 0.3);
+          const minY = -halfH + CARD_H * sc * 0.38;
+          const maxY = Math.min(state.restY + 0.45, halfH - CARD_H * sc * 0.72);
           const nx = Math.max(-maxX, Math.min(maxX, state.ox + dxPx * pxToWorld));
           const ny = Math.max(minY, Math.min(maxY, state.oy - dyPx * pxToWorld));
           const now = performance.now();
@@ -1573,6 +1574,11 @@
         window.addEventListener("pointermove", onPointerMove);
         window.addEventListener("pointerup", onPointerUp);
         window.addEventListener("pointercancel", onPointerUp);
+        const onTouchMove = (e) => {
+          if (state.dragging && e.cancelable) e.preventDefault();
+        };
+        window.addEventListener("touchmove", onTouchMove, { passive: false });
+        
 
         // --- Animation Loop ---
         let raf;
@@ -1585,7 +1591,7 @@
 
           const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
           const halfW = halfH * camera.aspect;
-          const maxX = halfW - CARD_W * 0.42;
+          const maxX = Math.max(0, halfW - CARD_W * (state.scale || 1) * 0.3);
 
           const sub = 3;
           const h = dt / sub;
@@ -1634,6 +1640,9 @@
           window.removeEventListener("pointermove", onPointerMove);
           window.removeEventListener("pointerup", onPointerUp);
           window.removeEventListener("pointercancel", onPointerUp);
+          window.removeEventListener("touchmove", onTouchMove);
+
+          
           strapGeo.dispose();
           strapTex.dispose();
           strapBump.dispose();
