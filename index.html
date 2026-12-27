@@ -3212,6 +3212,20 @@
           .skill-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
           .skill-panel button { cursor: pointer; color: #fff; padding: 10px 16px; min-height: 44px; border-radius: 999px; background: rgba(63,111,255,.2); border: 1px solid rgba(156,194,255,.45); }
           @media (prefers-reduced-motion: reduce) { .skill-chip { animation: none; } }
+          /* ANTI SOROT & SALIN TIDAK SENGAJA */
+.portfolio-root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;          /* matikan menu tahan-lama di iPhone */
+  -webkit-tap-highlight-color: transparent; /* hilangkan kotak biru saat di-tap */
+}
+.portfolio-root img {
+  -webkit-user-drag: none;              /* gambar tidak bisa terseret */
+}
+.portfolio-root .contact-landing-url {
+  -webkit-user-select: text;
+  user-select: text;
+}
         `}</style>
       );
     }
