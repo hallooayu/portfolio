@@ -274,7 +274,7 @@
     const CONTACT_ITEMS = [
   { id: "gmail", label: "Gmail", Logo: GmailLogo, href: "mailto:halloo.ayu@gmail.com", display: "halloo.ayu@gmail.com", color: "#EF4444" },
   { id: "linkedin", label: "LinkedIn", Logo: LinkedInLogo, href: "https://www.linkedin.com/in/ayunada/", display: "linkedin.com/in/ayunada", color: "#38BDF8" },
-  { id: "github", label: "GitHub", Logo: GitHubLogo, href: "https://github.com/hallooayu", display: "github.com/hallooayu", color: "#000000" }
+  { id: "github", label: "GitHub", Logo: GitHubLogo, href: "https://github.com/hallooayu", display: "github.com/hallooayu", color: "#E2E8F0" }
 ];
     
     const NAV_LINKS = [
@@ -3072,18 +3072,39 @@
           .contact-front { border: 1.5px solid rgba(221,214,254,0.48); cursor: pointer; width: 100%; height: 100%; }
           .contact-back { transform: rotateY(180deg); padding: 0 46px 0 18px; justify-content: flex-start; background: linear-gradient(145deg, rgba(20,14,48,0.92), rgba(30,41,59,0.78)); }
           .contact-back.has-copy { padding-right: 78px; }
-          .contact-front.liquid-glass-box,
-          .contact-back.liquid-glass-box {
-            background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04) 55%, rgba(255,255,255,0.08)) !important;
-            backdrop-filter: blur(16px) saturate(180%);
-            -webkit-backdrop-filter: blur(16px) saturate(180%);
-            border-top: 1.5px solid rgba(255,255,255,0.58) !important;
-            border-left: 1.5px solid rgba(255,255,255,0.38) !important;
-            border-right: 1px solid rgba(255,255,255,0.16) !important;
-            border-bottom: 1px solid rgba(255,255,255,0.2) !important;
-            box-shadow: 0 14px 32px rgba(0,0,0,0.42), inset 0 1.5px 4px rgba(255,255,255,0.28) !important;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-          }
+          /* LIQUID GLASS SAMA PERSIS SEPERTI NAVBAR (DEPAN & BELAKANG) */
+.contact-front.liquid-glass-box,
+.contact-back.liquid-glass-box {
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Lapisan kaca bening + filter hologram khusus di belakang kartu */
+.contact-front.liquid-glass-box::before,
+.contact-back.liquid-glass-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  backdrop-filter: url(#glass-hologram-filter) blur(1.2px) saturate(185%);
+  -webkit-backdrop-filter: blur(8px) saturate(185%);
+}
+
+/* Pastikan isi (ikon, teks, tombol copy/close) berada di atas lapisan kaca */
+.contact-front.liquid-glass-box > *,
+.contact-back.liquid-glass-box > * {
+  position: relative;
+  z-index: 2;
+}
           .contact-front svg {
   filter:
     drop-shadow(0 0 1px rgba(255,255,255,0.45))
@@ -3131,21 +3152,18 @@
   stroke: #38BDF8;
 }
 
-/* GitHub: latar kaca terang supaya tulisan hitam terbaca */
-.contact-flip-card:nth-child(3) .contact-back.liquid-glass-box {
-  background: rgba(255, 255, 255, 0.88) !important;
-}
+/* GitHub: kaca bening seperti navbar, teks putih terang */
 .contact-flip-card:nth-child(3) .contact-landing-label,
 .contact-flip-card:nth-child(3) .contact-landing-link {
-  color: #000000 !important; /* Hitam */
+  color: #E2E8F0 !important; /* Abu-abu terang (bisa ganti #FFFFFF) */
 }
 .contact-flip-card:nth-child(3) .contact-landing-link svg {
-  stroke: #000000;
+  stroke: #E2E8F0;
 }
 .contact-flip-card:nth-child(3) .contact-close-flip {
-  color: #000000;
-  border-color: rgba(0, 0, 0, 0.25);
-  background: rgba(0, 0, 0, 0.08);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
 }
           .contact-landing-link { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none; overflow: hidden; width: 100%; }
           .contact-landing-label { font-family: 'Sora', sans-serif; font-size: 13px; color: #fff; }
